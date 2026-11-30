@@ -1453,6 +1453,34 @@ class AuditTransactionModel
     public $original;
 }
 /**
+ * Represents a single Avalara permission as a structured object with
+ * identifier, service, operation, name and description.
+ * Swagger Name: AvaTaxClient
+ */
+class AuthorizationPermissionModel
+{
+    /**
+     * @var int The unique identifier of this permission.
+     */
+    public $permissionId;
+    /**
+     * @var string The service that owns this permission (e.g. "AccountSvc").
+     */
+    public $service;
+    /**
+     * @var string The underlying operation code for this permission (e.g. "PermissionFetch").  This is `dbo.Permission.Operation` verbatim, independent of Avalara.AvaTax.AccountServices.Models.v2.AuthorizationPermissionModel.Name.
+     */
+    public $operation;
+    /**
+     * @var string The display name of this permission (e.g. "PermissionFetch"). Falls back to  Avalara.AvaTax.AccountServices.Models.v2.AuthorizationPermissionModel.Operation when the entity has no separate display name.
+     */
+    public $name;
+    /**
+     * @var string A human-readable description of this permission.
+     */
+    public $description;
+}
+/**
  * Represents information about a tax form known to Avalara
  * Swagger Name: AvaTaxClient
  */
@@ -2231,6 +2259,10 @@ class CertificateModel
      */
     public $customFields;
     /**
+     * @var CertificateProductExemptionCategoryModel[] The product exemption categories this certificate is limited to. When this list is not empty,  the certificate is only exempt for transaction lines whose tax code belongs to one of these  categories. An empty list means the certificate is not limited to any category.     You can fetch this data by specifying `$include=product_exemptions` when calling a certificate fetch API.  The categories defined for a company can be listed with the `ListCertificateProductExemptionCategories` API.     On create / update, identify each category by its exact `name` (`taxCodes` is ignored);  each category applies all of its tax codes:     * Omitted or `null` - no change; on update the existing categories are kept.  * `[]` - the certificate is not limited to any category; on update all categories are removed.  * A list - the certificate is limited to exactly these categories; on update they replace the existing ones.     Unknown names are rejected. Requires the company's "Use exempt product categories" setting  in the exemption certificate management portal.
+     */
+    public $productExemptionCategories;
+    /**
      * @var int The unique ID number of current AvaTax Exemption Certificate that refers this certificate.
      */
     public $ecmsId;
@@ -2246,6 +2278,43 @@ class CertificateModel
      * @var string[] This field is available for input only. To retrieve the image after creation, use the  `DownloadCertificateImage` API.     When creating a certificate, you may optionally provide a list of JPG images, one per page, in  Base64 URLEncoded format. These JPG images are automatically combined into a single downloadable  PDF and can be retrieved back later as either the original JPG images or the combined PDF.     To create a certificate, you must provide one of the following fields: either a `filename`, a `pdf` file,  or an array of JPG `pages`. The API will return an error if you omit these fields or if you attempt to  put values in more than one of them.
      */
     public $pages;
+}
+/**
+ * A product exemption category groups the tax codes an exemption certificate can be limited to.
+ * A certificate limited to one or more categories is only exempt for transaction lines whose tax
+ * code belongs to one of those categories.
+ *  
+ * Categories are configured in the exemption certificate management portal and are identified by name.
+ * The full list can be obtained by calling the `ListCertificateProductExemptionCategories` API.
+ *  
+ * When creating or updating a certificate, only `name` is used; `taxCodes` is ignored.
+ * Swagger Name: AvaTaxClient
+ */
+class CertificateProductExemptionCategoryModel
+{
+    /**
+     * @var string The name of the product exemption category. Names are matched exactly.
+     */
+    public $name;
+    /**
+     * @var CertificateProductExemptionTaxCodeModel[] The tax codes covered by this product exemption category. Ignored when creating or updating a certificate.
+     */
+    public $taxCodes;
+}
+/**
+ * A tax code covered by a product exemption category. Read-only: ignored when sent on certificate create / update.
+ * Swagger Name: AvaTaxClient
+ */
+class CertificateProductExemptionTaxCodeModel
+{
+    /**
+     * @var int A unique ID number representing this tax code within the product exemption category.
+     */
+    public $id;
+    /**
+     * @var string The tax code.
+     */
+    public $taxCode;
 }
 /**
  * Represents one TPS sub-tax-type node nested under a Avalara.AvaTax.AccountServices.Models.v2.CertificateTaxTypeModel.
@@ -4677,6 +4746,10 @@ class CreateMultiDocumentModel
      */
     public $taxOverride;
     /**
+     * @var TaxReconciliationModel 
+     */
+    public $taxReconciliation;
+    /**
      * @var string The three-character ISO 4217 currency code representing the ‘invoice currency’ (the currency the transaction was invoiced in).   If this is different than the currency the tax liability needs to be reported in, you’ll also need to provide the   `exchangeRateCurrencyCode` and the `exchangeRate` for conversion to the reporting country.
      */
     public $currencyCode;
@@ -4970,6 +5043,10 @@ class CreateTransactionModel
      * @var TaxOverrideModel 
      */
     public $taxOverride;
+    /**
+     * @var TaxReconciliationModel 
+     */
+    public $taxReconciliation;
     /**
      * @var string The three-character ISO 4217 currency code representing the ‘invoice currency’ (the currency the transaction was invoiced in).   If this is different than the currency the tax liability needs to be reported in, you’ll also need to provide the   `exchangeRateCurrencyCode` and the `exchangeRate` for conversion to the reporting country.
      */
@@ -6042,6 +6119,10 @@ class CustomSecurityRoleDetailedResponseDto
      * @var CustomSecurityRolePermissionDto[] List of permissions (permissionId, name, description)
      */
     public $permissions;
+    /**
+     * @var int Total number of permissions matching `$filter`, before `$top` and `$skip` are applied
+     */
+    public $permissionsCount;
 }
 /**
  * Represents a permission within a custom security role response (matches OpenAPI spec)
@@ -6925,6 +7006,10 @@ class CustomerModel
      */
     public $region;
     /**
+     * @var string ISO 3166 code of the region, as recorded by CertCapture for the region in the `region` field.  This value is set automatically and cannot be specified when creating or updating a customer.
+     */
+    public $isoCode;
+    /**
      * @var boolean True if this customer record is specifically used for bill-to purposes.
      */
     public $isBill;
@@ -7126,7 +7211,7 @@ class CustomerVatNumberModel
      */
     public $vatNumberStatus;
     /**
-     * @var string Registered business name from the validation service (VIES for EU/NI, ABR for Australia)
+     * @var string Registered business name from the validation service (VIES for EU/NI, ABR for Australia, GSTIN for India, Israel Tax Authority for Israel)
      */
     public $registeredBusinessName;
     /**
@@ -7138,7 +7223,7 @@ class CustomerVatNumberModel
      */
     public $validationDate;
     /**
-     * @var string Validation scheme: 'VIES' for EU/NI VAT, 'ABN' for Australia.
+     * @var string Validation scheme: 'VIES' for EU/NI VAT, 'ABN' for Australia, 'GSTIN' for India, 'ITA' for Israel.
      */
     public $validationSource;
     /**
@@ -7599,6 +7684,22 @@ class DeleteErrorTransactionsResponseModel
      * @var DeleteErrorTransactionResponseModel[] The individual result of each error transaction in the request batch
      */
     public $results;
+}
+/**
+ * Identifies a purchase order number to remove from a certificate.
+ * Provide id or poNumber. When id is present, it is used.
+ * Swagger Name: AvaTaxClient
+ */
+class DeletePoNumberModel
+{
+    /**
+     * @var int Unique ID of the purchase order number.
+     */
+    public $id;
+    /**
+     * @var string Purchase order number.
+     */
+    public $poNumber;
 }
 /**
  * Represents information about a single legal taxing jurisdiction within a specific Avalara tax region.
@@ -8547,6 +8648,18 @@ class ExportDocumentLineModel
      */
     public $isLineLevelTaxbreakdown;
     /**
+     * @var boolean If true, shows document level parameter bag fields.  If false, hides document level parameter bag fields.  Only honored for DocumentLineDetailAllTaxes reports.  Defaults to false if not specified.
+     */
+    public $isDocParameterBag;
+    /**
+     * @var boolean If true, shows document line level parameter bag fields.  If false, hides document line level parameter bag fields.  Only honored for DocumentLineDetailAllTaxes reports.  Defaults to false if not specified.
+     */
+    public $isDLParameterBag;
+    /**
+     * @var boolean If true, excludes expanded data fields from the report.  If false, includes expanded data fields in the report.  Only honored for DocumentLineDetailAllTaxes reports.  Defaults to false if not specified.
+     */
+    public $excludeExpandedDataFields;
+    /**
      * @var string Sets the ImportId for Accounts Payable reports.  Defaults to an empty string if not specified.
      */
     public $importId;
@@ -8567,9 +8680,13 @@ class ExportDocumentLineModel
      */
     public $includePOAandPOO;
     /**
-     * @var int[] List of company IDs to include in the report.  Only supported for the Document Line and Document Line Detail reports  (reportSource = SNOWFLAKE with includeMultiTaxLineDetails = false) and the  Document Line Detail All Taxes report (reportSource = DOCUMENTLINEDETAILALLTAXES  with includeAdditionalAttributes = true).  If not specified, only the current company is included.
+     * @var int[] List of company IDs to include in the report.  Only supported for the Document Line and Document Line Detail reports  (reportSource = SNOWFLAKE with includeMultiTaxLineDetails = false) and the  Document Line Detail All Taxes report (reportSource = DOCUMENTLINEDETAILALLTAXES)  and the SVR export (reportSource = SVREXPORT).  If not specified, only the current company is included.
      */
     public $companyIds;
+    /**
+     * @var boolean Only supported for the SVR export (reportSource = SVREXPORT).  If true, re-exports the requested window even if it was already exported.  If false, a window that was already exported is skipped.  Defaults to false if not specified.
+     */
+    public $isOverwrite;
 }
 /**
  * Information about a physical area or zone in which a certificate can apply.
@@ -9495,7 +9612,7 @@ class FilingReturnModel
      */
     public $remitAmount;
     /**
-     * @var string The unique code of the form.
+     * @var string DEPRECATED - Date: 10/22/2026, Version: 26.11.0, Message: Please use `taxFormCode` instead.  The unique code of the form.
      */
     public $formCode;
     /**
@@ -9758,7 +9875,7 @@ class FilingReturnModelBasic
      */
     public $remitAmount;
     /**
-     * @var string The unique code of the form.
+     * @var string DEPRECATED - Date: 10/22/2026, Version: 26.11.0, Message: Please use `taxFormCode` instead.  The unique code of the form.
      */
     public $formCode;
     /**
@@ -10959,6 +11076,289 @@ class GLAccountUploadErrorModel
     public $errors;
 }
 /**
+ * Represents a single legal taxing jurisdiction within a specific tax region, sourced from the
+ * AvaTaxGlobal database.
+ * Swagger Name: AvaTaxClient
+ */
+class GlobalDenormalizedJurisModel
+{
+    /**
+     * @var int The jurisdiction's id.
+     */
+    public $jurisdictionId;
+    /**
+     * @var string The jurisdiction's code.
+     */
+    public $jurisdictionCode;
+    /**
+     * @var string The jurisdiction's type, for example `CNT`, `STA`, `CTY` or `CIT`.
+     */
+    public $jurisdictionTypeId;
+    /**
+     * @var string The jurisdiction's full name.
+     */
+    public $longName;
+    /**
+     * @var string The jurisdiction's abbreviated name.
+     */
+    public $shortName;
+    /**
+     * @var string Name or ISO 3166 code identifying the country of this jurisdiction.
+     */
+    public $country;
+    /**
+     * @var string Name or ISO 3166 code identifying the region within the country.
+     */
+    public $state;
+    /**
+     * @var string The name of the county.
+     */
+    public $county;
+    /**
+     * @var string The name of the city.
+     */
+    public $city;
+    /**
+     * @var string The date the jurisdiction starts to take effect within the tax region.
+     */
+    public $effDate;
+    /**
+     * @var string The date the jurisdiction stops to take effect within the tax region.
+     */
+    public $endDate;
+    /**
+     * @var string The signature code of the jurisdiction within the tax region.
+     */
+    public $signatureCode;
+    /**
+     * @var int The level at which this jurisdiction is reported within the tax region.
+     */
+    public $reportLevel;
+    /**
+     * @var string The date this jurisdiction was created (UTC).
+     */
+    public $createDate;
+    /**
+     * @var string The date this jurisdiction was last modified (UTC).
+     */
+    public $modifiedDate;
+}
+/**
+ * A flattened model for State Config sourced from the AvaTaxGlobal database.
+ * Swagger Name: AvaTaxClient
+ */
+class GlobalStateConfigModel
+{
+    /**
+     * @var string Short name of the state/region. Part of the composite key.
+     */
+    public $state;
+    /**
+     * @var string The name of the state/region.
+     */
+    public $stateName;
+    /**
+     * @var string The country (ISO-2) the state/region belongs to. Part of the composite key.
+     */
+    public $country;
+    /**
+     * @var string The effective date of this configuration. Part of the composite key.
+     */
+    public $effDate;
+    /**
+     * @var string The end date of this configuration.
+     */
+    public $endDate;
+    /**
+     * @var boolean Whether the state/region has boundary data.
+     */
+    public $hasBoundary;
+    /**
+     * @var string The date this record was created (UTC).
+     */
+    public $createDate;
+    /**
+     * @var string The date this record was last modified (UTC).
+     */
+    public $modifiedDate;
+}
+/**
+ * The tax rate model for data sourced from the AvaTaxGlobal database.
+ * Swagger Name: AvaTaxClient
+ */
+class GlobalTaxRateModel
+{
+    /**
+     * @var int The unique id of the rate.
+     */
+    public $taxRateId;
+    /**
+     * @var float The tax rate.
+     */
+    public $rate;
+    /**
+     * @var int The id of the jurisdiction.
+     */
+    public $jurisdictionId;
+    /**
+     * @var int The id of the tax region.
+     */
+    public $taxRegionId;
+    /**
+     * @var string The date this rate starts to take effect.
+     */
+    public $effDate;
+    /**
+     * @var string The date this rate is no longer active.
+     */
+    public $endDate;
+    /**
+     * @var string The rate type.
+     */
+    public $rateTypeId;
+    /**
+     * @var string The tax type.
+     */
+    public $taxTypeId;
+    /**
+     * @var string The name of the tax.
+     */
+    public $taxName;
+    /**
+     * @var int The unit of basis.
+     */
+    public $unitOfBasisId;
+    /**
+     * @var int The rate type tax type mapping id.
+     */
+    public $rateTypeTaxTypeMappingId;
+    /**
+     * @var string The date this rate was created (UTC).
+     */
+    public $createDate;
+    /**
+     * @var string The source.
+     */
+    public $source;
+    /**
+     * @var string The currency code.
+     */
+    public $currencyCode;
+    /**
+     * @var int The unit of measure id.
+     */
+    public $uomId;
+    /**
+     * @var string The date this rate was last modified (UTC).
+     */
+    public $modifiedDate;
+    /**
+     * @var string The country (ISO-2) of the tax region this rate belongs to. Not a column on TaxRate itself;  projected via a join to TaxRegion so callers can scope results with $filter=Country eq 'CA'.  AvaTaxGlobal is not Canada-only, so this is null only if the referenced tax region is missing.
+     */
+    public $country;
+}
+/**
+ * The tax region jurisdiction model for data sourced from the AvaTaxGlobal database.
+ * Swagger Name: AvaTaxClient
+ */
+class GlobalTaxRegionJurisdictionModel
+{
+    /**
+     * @var int The id of the jurisdiction. Part of the composite key.
+     */
+    public $jurisdictionId;
+    /**
+     * @var int The id of the tax region. Part of the composite key.
+     */
+    public $taxRegionId;
+    /**
+     * @var string The date this tax region jurisdiction starts to take effect. Part of the composite key.
+     */
+    public $effDate;
+    /**
+     * @var string The date this tax region jurisdiction stops to take effect.
+     */
+    public $endDate;
+    /**
+     * @var string The signature code of this tax region jurisdiction relationship.
+     */
+    public $signatureCode;
+    /**
+     * @var int The report level of this tax region jurisdiction relationship.
+     */
+    public $reportLevel;
+    /**
+     * @var string The date this tax region jurisdiction was created (UTC).
+     */
+    public $createDate;
+    /**
+     * @var string The date this tax region jurisdiction was last modified (UTC).
+     */
+    public $modifiedDate;
+    /**
+     * @var string The country (ISO-2) of the tax region this relationship belongs to. Not a column on  TaxRegionJurisdiction itself; projected via a join to TaxRegion so callers can scope results  with $filter=Country eq 'CA'. AvaTaxGlobal is not Canada-only, so this is null only if the  referenced tax region is missing.
+     */
+    public $country;
+}
+/**
+ * The tax region model for data sourced from the AvaTaxGlobal database.
+ * Swagger Name: AvaTaxClient
+ */
+class GlobalTaxRegionModel
+{
+    /**
+     * @var int The id of the tax region.
+     */
+    public $taxRegionId;
+    /**
+     * @var string Name or ISO 3166 code identifying the country of this tax region.
+     */
+    public $country;
+    /**
+     * @var string Name or ISO 3166 code identifying the region within the country.
+     */
+    public $state;
+    /**
+     * @var string The name of the county.
+     */
+    public $county;
+    /**
+     * @var string The name of the city.
+     */
+    public $city;
+    /**
+     * @var string The name of the tax region.
+     */
+    public $taxRegionName;
+    /**
+     * @var string The tax region signature code.
+     */
+    public $taxRegionSignatureCode;
+    /**
+     * @var string The date this tax region starts to take effect.
+     */
+    public $effDate;
+    /**
+     * @var string The date this tax region stops to take effect.
+     */
+    public $endDate;
+    /**
+     * @var string The date this tax region was created (UTC).
+     */
+    public $createDate;
+    /**
+     * @var GlobalDenormalizedJurisModel[] List of jurisdictions associated with this tax region. Only populated when  `$include=Jurisdictions` is requested.
+     */
+    public $jurisdictions;
+}
+/**
+ * Granular duty detail containing dynamic string key-value pairs from TCS landed-cost quoting. Keys are not fixed and may be added without an API version change.
+ * Swagger Name: AvaTaxClient
+ */
+class GranularDutyDetailModel
+{
+}
+/**
  * The HS code classification error model.
  * Swagger Name: AvaTaxClient
  */
@@ -11237,15 +11637,15 @@ class ItemAdditionalHSCodeDutyInputModel
      */
     public $companyId;
     /**
-     * @var string The country of import.
+     * @var string The country of import (ISO 3166-1 alpha-2).
      */
     public $countryOfImport;
     /**
-     * @var string The country of export.
+     * @var string The country of export (ISO 3166-1 alpha-2).
      */
     public $countryOfExport;
     /**
-     * @var string The country of origin.
+     * @var string The country of origin (ISO 3166-1 alpha-2).
      */
     public $countryOfOrigin;
     /**
@@ -11253,11 +11653,11 @@ class ItemAdditionalHSCodeDutyInputModel
      */
     public $manufacturerName;
     /**
-     * @var string The country of import.
+     * @var string The Harmonized System (HS) code, 6 to 12 characters.
      */
     public $hscode;
     /**
-     * @var boolean The country of import.
+     * @var boolean Whether this is an additional (as opposed to primary) duty for the item.
      */
     public $isAdditionalDuty;
     /**
@@ -11887,6 +12287,10 @@ class ItemHSCodeVerificationInputModel
      * @var string The HS code to verify.
      */
     public $hsCode;
+    /**
+     * @var boolean Verifies the HS code against the Schedule B / HTSB (export) code set instead of  the default HTS (import) code set. Only country = 'US' is supported when isExport is true.
+     */
+    public $isExport;
 }
 /**
  * Response for HS code verification batch requests. When Avalara.ItemMasterCoreService.Models.v2.ItemHSCodeVerificationOutputModel.failed is non-empty, no rows were persisted or published.
@@ -11902,6 +12306,85 @@ class ItemHSCodeVerificationOutputModel
      * @var ItemHSCodeVerificationFailedRowModel[] Rows that failed validation; empty when the full batch was accepted.
      */
     public $failed;
+}
+/**
+ * Represents input model for the JSON pass-through HS Duty Detail fetch request.
+ * Swagger Name: AvaTaxClient
+ */
+class ItemHSDutyDetailFetchInputModel
+{
+    /**
+     * @var int The unique ID of the item. Sourced from the URL path, not the request body.
+     */
+    public $itemId;
+    /**
+     * @var int The unique ID of the company. Sourced from the URL path, not the request body.
+     */
+    public $companyId;
+    /**
+     * @var string The country of import (ISO 3166-1 alpha-2).
+     */
+    public $countryOfImport;
+    /**
+     * @var string The country of export (ISO 3166-1 alpha-2).
+     */
+    public $countryOfExport;
+    /**
+     * @var string The country of origin (ISO 3166-1 alpha-2).
+     */
+    public $countryOfOrigin;
+    /**
+     * @var string The manufacturer name.
+     */
+    public $manufacturerName;
+    /**
+     * @var string The Harmonized System (HS) code, 6 to 12 characters.
+     */
+    public $hscode;
+    /**
+     * @var string The import date to pin the duty snapshot (date-only, yyyy-MM-dd). Optional; the UI "Import date" maps to both startDate and endDate. If omitted, current date is sent downstream.
+     */
+    public $startDate;
+    /**
+     * @var string The import date to pin the duty snapshot (date-only, yyyy-MM-dd). Optional; the UI "Import date" maps to both startDate and endDate. If omitted, current date is sent downstream.
+     */
+    public $endDate;
+}
+/**
+ * Represents the JSON pass-through duty quote envelope for an item: a small set of typed, stable
+ * fields plus the raw quoting/MTCC response body carried verbatim in Avalara.ItemMasterCoreService.Models.v2.ItemHSDutyDetailModel.payload.
+ * Swagger Name: AvaTaxClient
+ */
+class ItemHSDutyDetailModel
+{
+    /**
+     * @var int The unique ID of the item. Sourced from the URL path, not the request body — callers should  not (and per the generated spec, cannot) set this here.
+     */
+    public $itemId;
+    /**
+     * @var int The unique ID of the company. Sourced from the URL path, not the request body — callers  should not (and per the generated spec, cannot) set this here.
+     */
+    public $companyId;
+    /**
+     * @var string The country of import (ISO 3166-1 alpha-2).
+     */
+    public $countryOfImport;
+    /**
+     * @var string The country of export (ISO 3166-1 alpha-2).
+     */
+    public $countryOfExport;
+    /**
+     * @var string The country of origin (ISO 3166-1 alpha-2).
+     */
+    public $countryOfOrigin;
+    /**
+     * @var string The date this row was first created.
+     */
+    public $createdDate;
+    /**
+     * @var object The raw quoting/MTCC duty quote response, carried verbatim. Its internal fields are owned by  quoting/MTCC, not IMCS, and are not validated or typed by this service.
+     */
+    public $payload;
 }
 /**
  * Item image output model with the image URL
@@ -12627,13 +13110,25 @@ class ItemTaxcodeRecommendationBaseBatchOutputModel
      */
     public $taxCode;
     /**
-     * @var string Recommended TaxCode Level
+     * @var string Confidence level of the recommendation (H/M/L)
      */
     public $level;
     /**
      * @var string Recommended TaxCode description (from Indix)
      */
     public $taxCodeDescription;
+    /**
+     * @var string Data quality label. Returned only to certain clients, with the same value as the item-level dqLabel.
+     */
+    public $dqLabel;
+    /**
+     * @var DataQualityIssueModel[] Data quality issues. Returned only to certain clients, with the same values as the item-level dqIssues.
+     */
+    public $dqIssues;
+    /**
+     * @var string When this recommendation response was generated.  Returned only to certain clients, with the same value as the item-level modifiedDate.
+     */
+    public $modifiedDate;
 }
 /**
  * Represents the output model containing the status and results of a tax code recommendation batch.
@@ -12646,7 +13141,7 @@ class ItemTaxcodeRecommendationBatchStatusOutputModel
      */
     public $batchId;
     /**
-     * @var string The current processing status of the batch.  Possible values: "Pending", "Processing", "Completed", "Failed", "Deleted"
+     * @var string The current processing status of the batch.  Possible values: "Pending", "InProgress", "Completed", "Failed".  New values may be added, so clients must handle values they do not recognize.
      */
     public $batchStatus;
     /**
@@ -12665,7 +13160,7 @@ class ItemTaxcodeRecommendationBatchStatusOutputModel
 class ItemTaxcodeRecommendationBatchesInputModel
 {
     /**
-     * @var int The unique ID of the item this recommendation request correlates to.  Optional for most callers; required per item when the request is sent with  the X-Avalara-Client: AVATAXUI header (recommendations are then persisted for that item).
+     * @var int The primary key of an existing item within this company.  Required when X-Avalara-Client is AVATAXUI (case-insensitive; only the portion before the first semicolon is evaluated);  optional and ignored for all other callers. When provided by an AVATAXUI caller, the recommendation is persisted against the item.
      */
     public $itemId;
     /**
@@ -12696,7 +13191,7 @@ class ItemTaxcodeRecommendationBatchesInputModel
 class ItemTaxcodeRecommendationBatchesOutputModel
 {
     /**
-     * @var int The unique ID of the item this recommendation correlates to. Echoed back from the  request when supplied; correlation was previously purely positional.
+     * @var int The itemId supplied on the request item, echoed back; null when not supplied.
      */
     public $itemId;
     /**
@@ -12720,15 +13215,15 @@ class ItemTaxcodeRecommendationBatchesOutputModel
      */
     public $summary;
     /**
-     * @var string The overall data quality label for the item (for example: "GOOD", "FAIR"). Populated for all callers.
+     * @var string The data quality label for the input supplied for this item (for example: "FAIR").  The value is determined by the classification service; new values may be added at any time, so clients must handle values they do not recognize.  Returned for every client and thinking mode whenever data-quality information is available for the item.
      */
     public $dqLabel;
     /**
-     * @var DataQualityIssueModel[] The list of data quality issues detected for the item. Populated for all callers.
+     * @var DataQualityIssueModel[] The data quality issues for the input supplied for this item.  Returned for every client and thinking mode whenever data-quality information is available for the item.
      */
     public $dqIssues;
     /**
-     * @var string The timestamp when this recommendation response was generated. Populated for all callers.
+     * @var string The timestamp when this recommendation response was generated.
      */
     public $modifiedDate;
     /**
@@ -14168,7 +14663,7 @@ class MultiTaxFilingReturnModel
      */
     public $formName;
     /**
-     * @var string The unique code of the form.
+     * @var string DEPRECATED - Date: 10/22/2026, Version: 26.11.0, Message: Please use `taxFormCode` instead.  The unique code of the form.
      */
     public $formCode;
     /**
@@ -15978,29 +16473,33 @@ class PatchOperation
     public $value;
 }
 /**
- * Request model for creating a new Permission Category
+ * Request model for creating a new Permission Category Option
  * Swagger Name: AvaTaxClient
  */
-class PermissionCategoryCreateRequest
+class PermissionCategoryOptionCreateRequest
 {
     /**
-     * @var string Name of the permission category
+     * @var string Name of the module this option belongs to
      */
-    public $name;
+    public $categoryName;
     /**
-     * @var string Description of the permission category
+     * @var string The option/tier label within the module (e.g. "View Only", "View & Edit")
      */
-    public $description;
+    public $permissionOption;
     /**
-     * @var PermissionCategoryPermissionDto[] List of permissions to associate with this category
+     * @var object Arbitrary structured metadata for this option. Defaults to {} if omitted.
+     */
+    public $metaData;
+    /**
+     * @var PermissionCategoryOptionPermissionDto[] List of permissions to associate with this option
      */
     public $permissions;
 }
 /**
- * Represents a permission within a permission category response (matches OpenAPI spec)
+ * Represents a permission within a permission category option response (matches OpenAPI spec)
  * Swagger Name: AvaTaxClient
  */
-class PermissionCategoryPermissionDto
+class PermissionCategoryOptionPermissionDto
 {
     /**
      * @var string Permission identifier
@@ -16016,45 +16515,53 @@ class PermissionCategoryPermissionDto
     public $description;
 }
 /**
- * Response DTO for Permission Category that includes associated permissions
- * This is used for API responses that need the full permission category with its permissions
+ * Response DTO for Permission Category Option that includes associated permissions
+ * This is used for API responses that need the full permission category option with its permissions
  * Swagger Name: AvaTaxClient
  */
-class PermissionCategoryResponseDto
+class PermissionCategoryOptionResponseDto
 {
     /**
-     * @var string The unique identifier for the permission category (as string for OpenAPI spec)
+     * @var string The unique identifier for the permission category option (as string for OpenAPI spec)
      */
-    public $permissionCategoryId;
+    public $permissionCategoryOptionId;
     /**
-     * @var string Name of the permission category
+     * @var string The module this option belongs to (e.g. "Transactions"). Shared across every option row for the same module.
      */
-    public $name;
+    public $categoryName;
     /**
-     * @var string Description of the permission category
+     * @var string The option/tier label within the module (e.g. "View Only", "View & Edit", "Full Access").
      */
-    public $description;
+    public $permissionOption;
     /**
-     * @var PermissionCategoryPermissionDto[] List of permissions associated with this category  NOTE: This property does NOT exist in the database entity (EntityPermissionCategory)  It is populated by joining with the Permission table where Permission.PermissionCategoryId matches this category's ID
+     * @var object Arbitrary structured metadata for this option.
+     */
+    public $metaData;
+    /**
+     * @var PermissionCategoryOptionPermissionDto[] List of permissions associated with this category option  NOTE: This property does NOT exist in the database entity (EntityPermissionCategoryOption)  It is populated by joining with the Permission table via dbo.PermissionCategoryOptionMatrix
      */
     public $permissions;
 }
 /**
- * Request model for updating a Permission Category
+ * Request model for updating a Permission Category Option
  * Swagger Name: AvaTaxClient
  */
-class PermissionCategoryUpdateRequest
+class PermissionCategoryOptionUpdateRequest
 {
     /**
-     * @var string Name of the permission category
+     * @var string Name of the module this option belongs to
      */
-    public $name;
+    public $categoryName;
     /**
-     * @var string Description of the permission category
+     * @var string The option/tier label within the module (e.g. "View Only", "View & Edit")
      */
-    public $description;
+    public $permissionOption;
     /**
-     * @var PermissionCategoryPermissionDto[] List of permissions to associate with this category
+     * @var object Arbitrary structured metadata for this option
+     */
+    public $metaData;
+    /**
+     * @var PermissionCategoryOptionPermissionDto[] List of permissions to associate with this option. Omitted or null leaves the option's permissions unchanged;  an empty list removes all of them; a list replaces them with exactly that list.
      */
     public $permissions;
 }
@@ -17009,6 +17516,18 @@ class ReportParametersModel
      */
     public $isLineLevelTaxbreakdown;
     /**
+     * @var boolean If true, shows document level parameter bag fields.  If false, hides document level parameter bag fields.  Only honored for DocumentLineDetailAllTaxes reports.  Defaults to false if not specified.
+     */
+    public $isDocParameterBag;
+    /**
+     * @var boolean If true, shows document line level parameter bag fields.  If false, hides document line level parameter bag fields.  Only honored for DocumentLineDetailAllTaxes reports.  Defaults to false if not specified.
+     */
+    public $isDLParameterBag;
+    /**
+     * @var boolean If true, excludes expanded data fields from the report.  If false, includes expanded data fields in the report.  Only honored for DocumentLineDetailAllTaxes reports.  Defaults to false if not specified.
+     */
+    public $excludeExpandedDataFields;
+    /**
      * @var string Sets the ImportId for Accounts Payable reports.  Defaults to an empty string if not specified.
      */
     public $importId;
@@ -17032,6 +17551,10 @@ class ReportParametersModel
      * @var int[] List of company IDs included in the report.
      */
     public $companyIds;
+    /**
+     * @var boolean Only set for the SVR export (reportSource = SVREXPORT).  If true, the requested window was re-exported even if it had already been exported.
+     */
+    public $isOverwrite;
 }
 /**
  * Represents a license key reset request.
@@ -17162,13 +17685,42 @@ class ReturnsParameterUsageModel
     public $measurementType;
 }
 /**
+ * Settings used by the Test Transaction endpoint to control which rules execute on a single
+ * test transaction. The default values correspond to executing all production rules exactly
+ * the same way they would execute on a real transaction.
+ * Swagger Name: AvaTaxClient
+ */
+class RuleTestSettingsModel
+{
+    /**
+     * @var boolean Whether to execute legacy Advanced Rules on this test transaction. Defaults to `true`.
+     */
+    public $includeAdvancedRules;
+    /**
+     * @var int[] Force the Custom Rules with the given IDs to be skipped on this transaction regardless  of their draft status or filtering thereof. Higher priority than `includeCustomRuleIds`.
+     */
+    public $excludeCustomRuleIds;
+    /**
+     * @var int[] Force the Custom Rules with the given IDs to execute on this transaction regardless of  their draft status or filtering thereof.
+     */
+    public $includeCustomRuleIds;
+    /**
+     * @var boolean Whether to execute Custom Rules that are enabled (not marked as draft) for live transactions. Defaults to `true`.
+     */
+    public $includeEnabledCustomRules;
+    /**
+     * @var boolean Whether to execute Custom Rules marked as draft. Defaults to `false`.
+     */
+    public $includeDraftCustomRules;
+}
+/**
  * Security Role Assignment Response Model
  * Swagger Name: AvaTaxClient
  */
 class SecurityRoleAssignment
 {
     /**
-     * @var string Assignment identifier (dbo.UserRoleMatrix.UserRoleMatrixId).
+     * @var string Assignment identifier (dbo.UserRoleMatrix.UserRoleMatrixId). Null when a system role was  assigned: a system role is written to the user record and creates no assignment row, so there  is nothing for the retrieve, update and delete routes to address.
      */
     public $userRoleMatrixId;
     /**
@@ -17176,7 +17728,7 @@ class SecurityRoleAssignment
      */
     public $userId;
     /**
-     * @var string Security Role Id - a CustomSecurityRole id (GUID) belonging to this account.  System SecurityRole ids are not supported here as of now.
+     * @var string Security Role Id - a CustomSecurityRole id (GUID) belonging to this account, or the name of  the system SecurityRole (for example `AccountAdmin`) when a system role was assigned.
      */
     public $securityRoleId;
     /**
@@ -17209,7 +17761,7 @@ class SecurityRoleAssignmentCreateRequest
      */
     public $userId;
     /**
-     * @var string Security Role Id - must be a CustomSecurityRole id (GUID) belonging to this account.  System SecurityRole ids are not supported here as of now.
+     * @var string Security Role Id - either a CustomSecurityRole id (GUID) belonging to this account, or a system  SecurityRole given by name (for example `AccountAdmin`, not case sensitive) or by number, as  `securityRoleId` is given on the user APIs. The response reports a system role by name. A custom  role parks the user on the CustomRole system role; a system role is written to the user and clears any  custom role they still hold.
      */
     public $securityRoleId;
     /**
@@ -17228,7 +17780,7 @@ class SecurityRoleAssignmentCreateRequest
 class SecurityRoleAssignmentUpdate
 {
     /**
-     * @var string User Id.
+     * @var string User Id. Must be the user the assignment already belongs to: an assignment cannot be moved to  another user.
      */
     public $userId;
     /**
@@ -17945,6 +18497,66 @@ class TaxRateModel
     public $rates;
 }
 /**
+ * Nested tax-reconciliation input block. Presence of this node signals that the transaction
+ * should be reconciled against a previously collected tax amount.
+ * Swagger Name: AvaTaxClient
+ */
+class TaxReconciliationModel
+{
+    /**
+     * @var float Tax collected at booking on the original transaction, in the transaction currency.  Required whenever this block is present.
+     */
+    public $collectedTax;
+    /**
+     * @var string The original transaction date reported by the caller. Reported and persisted only; does not  affect calculation.
+     */
+    public $originalTransactionDate;
+    /**
+     * @var string Transaction code of the original transaction being reconciled.
+     */
+    public $originalTransactionCode;
+}
+/**
+ * Nested tax-reconciliation response block. Returned whenever the request carried a
+ * Avalara.AvaTax.AccountServices.Models.Actions.TaxReconciliationModel.
+ * Swagger Name: AvaTaxClient
+ */
+class TaxReconciliationOutputModel
+{
+    /**
+     * @var float Tax collected at booking on the original transaction, echoed from the request.
+     */
+    public $collectedTax;
+    /**
+     * @var float Response-only tax the engine calculated for the reconciled transaction. Derived at  response-build time; not persisted.
+     */
+    public $calculatedTax;
+    /**
+     * @var float Response-only final tax amount to remit, chosen per Avalara.AvaTax.AccountServices.Models.v2.TaxReconciliationOutputModel.finalTaxBasis.  Derived at response-build time; not persisted.
+     */
+    public $finalTaxToRemit;
+    /**
+     * @var string The basis on which Avalara.AvaTax.AccountServices.Models.v2.TaxReconciliationOutputModel.finalTaxToRemit was chosen. (See TaxBasis::* for a list of allowable values)
+     */
+    public $finalTaxBasis;
+    /**
+     * @var float The absolute difference between Avalara.AvaTax.AccountServices.Models.v2.TaxReconciliationOutputModel.calculatedTax and Avalara.AvaTax.AccountServices.Models.v2.TaxReconciliationOutputModel.collectedTax.
+     */
+    public $taxVariance;
+    /**
+     * @var string The original transaction date reported by the caller, echoed from the request. Reported and  persisted only; does not affect calculation.
+     */
+    public $originalTransactionDate;
+    /**
+     * @var string Transaction code of the original transaction being reconciled, echoed from the request.
+     */
+    public $originalTransactionCode;
+    /**
+     * @var string Human-readable explanation of the variance-resolution decision.
+     */
+    public $varianceResolutionReason;
+}
+/**
  * The tax region jurisdiction model.
  * Swagger Name: AvaTaxClient
  */
@@ -18469,6 +19081,30 @@ class TaxcodeBatchOutputModel
     public $batchId;
 }
 /**
+ * Request body for the `POST /api/v2/transactions/test` endpoint.
+ *  
+ * Wraps a standard `CreateTransactionModel` with test settings used to, for example,
+ * control which rules are evaluated, and an opt-in flag that allows the caller to submit an
+ * Invoice document type. By default the endpoint refuses Invoice types because test transactions
+ * must never persist to the document store.
+ * Swagger Name: AvaTaxClient
+ */
+class TestTransactionModel
+{
+    /**
+     * @var CreateTransactionModel 
+     */
+    public $createTransactionModel;
+    /**
+     * @var RuleTestSettingsModel 
+     */
+    public $ruleTestSettings;
+    /**
+     * @var boolean Whether to allow the caller to submit an Invoice document type. When `false`  (the default), the endpoint returns 400 BadRequest if any Invoice variant is supplied.  When `true`, the endpoint converts the Invoice type to its corresponding  Order type before calculation and adds an informational warning to the response.
+     */
+    public $allowInvoice;
+}
+/**
  * Economic nexus threshold status for a single US region.
  * Swagger Name: AvaTaxClient
  */
@@ -18861,11 +19497,39 @@ class TransactionLineDetailModel
      */
     public $vatCode;
     /**
+     * @var float The gross sales (line) amount for this detail in the reporting currency.
+     */
+    public $reportingLineAmount;
+    /**
+     * @var float The recoverable VAT amount for this detail in the reporting currency.
+     */
+    public $reportingRecoverableAmount;
+    /**
+     * @var float The non-recoverable VAT amount for this detail in the reporting currency.
+     */
+    public $reportingNonrecoverableAmount;
+    /**
+     * @var float The exchange rate used to convert this detail to the reporting currency, as distinct  from the transaction-level exchangeRate, which only reflects customer input.
+     */
+    public $exchangeRateUsed;
+    /**
+     * @var string The effective date of the exchange rate used for this detail.
+     */
+    public $exchangeRateEffDateUsed;
+    /**
+     * @var string The currency code of the exchange rate used for this detail.
+     */
+    public $exchangeRateCurrencyCodeUsed;
+    /**
+     * @var string The provider of the exchange rate used for this detail (an ERS provider code, or  "Custom" when the customer supplied the rate).
+     */
+    public $exchangeRateProvider;
+    /**
      * @var TransactionLineDetailUserDefinedFieldModel[] Custom user-defined fields assigned to this tax detail.
      */
     public $userDefinedFields;
     /**
-     * @var object[] Contains granular duty details as a list of key-value pairs.  This field provides additional detailed information about duty calculations  specific to TCS (Tax Calculation Service) operations.
+     * @var GranularDutyDetailModel[] Granular duty detail breakup containing dynamic string key-value pairs from TCS landed-cost quoting.  Each dictionary may include any keys returned by Global Compliance (for example  `description`, `rate`, `value`) and may gain new keys without an API version change.
      */
     public $granularDutyDetails;
 }
@@ -19277,7 +19941,7 @@ class TransactionModel
      */
     public $exchangeRateCurrencyCode;
     /**
-     * @var string The name of the exchange rate provider that supplied the rate used to convert this transaction’s tax values into the  reporting currency (`exchangeRateCurrencyCode`) — for example `ECB` (European Central Bank), `BOC` (Bank of Canada), or `OpenExchange` (Open Exchange Rates).  This is populated when AvaTax sourced the exchange rate from its internal Exchange Rate Service; it is blank when the caller supplied the `exchangeRate`.
+     * @var string DEPRECATED - Date: 10/15/2026, Version: 26.10, Message: A single document-level provider cannot represent a multi-currency document, where each detail can resolve a different provider. Use the detail-level exchangeRateProvider on TransactionLineDetailModel instead.  The name of the exchange rate provider that supplied the rate used to convert this transaction’s tax values into the  reporting currency (`exchangeRateCurrencyCode`) — for example `ECB` (European Central Bank), `BOC` (Bank of Canada), or `OpenExchange` (Open Exchange Rates).  This is populated when AvaTax sourced the exchange rate from its internal Exchange Rate Service; it is blank when the caller supplied the `exchangeRate`.
      */
     public $exchangeRateProvider;
     /**
@@ -19500,6 +20164,10 @@ class TransactionModel
      * @var CustomClearanceFeeModel[] Custom clearance fees from Global Compliance landed-cost quoting: the document-level LandedCostFee cost lines,  with any attributeExpression resolved.
      */
     public $customClearanceFees;
+    /**
+     * @var TaxReconciliationOutputModel 
+     */
+    public $taxReconciliation;
 }
 /**
  * Represents a transaction parameter.
@@ -20473,6 +21141,10 @@ class VendorCertificateModel
      */
     public $customFields;
     /**
+     * @var CertificateProductExemptionCategoryModel[] The product exemption categories this certificate is limited to. When this list is not empty,  the certificate is only exempt for transaction lines whose tax code belongs to one of these  categories. An empty list means the certificate is not limited to any category.     You can fetch this data by specifying `$include=product_exemptions` when calling a certificate fetch API.  The categories defined for a company can be listed with the `ListCertificateProductExemptionCategories` API.     On create / update, identify each category by its exact `name` (`taxCodes` is ignored);  each category applies all of its tax codes:     * Omitted or `null` - no change; on update the existing categories are kept.  * `[]` - the certificate is not limited to any category; on update all categories are removed.  * A list - the certificate is limited to exactly these categories; on update they replace the existing ones.     Unknown names are rejected. Requires the company's "Use exempt product categories" setting  in the exemption certificate management portal.
+     */
+    public $productExemptionCategories;
+    /**
      * @var int The unique ID number of current AvaTax Exemption Certificate that refers this certificate.
      */
     public $ecmsId;
@@ -20580,6 +21252,10 @@ class VendorModel
      * @var string ISO 3166 code identifying the region within the country.  Two and three character ISO 3166 region codes.  This is a required field if the country is US or CA. For other countries, this is an optional field.  For a full list of all supported codes, please see the Definitions API `ListRegions`.
      */
     public $region;
+    /**
+     * @var string ISO 3166 code of the region, as recorded by CertCapture for the region in the `region` field.  This value is set automatically and cannot be specified when creating or updating a customer.
+     */
+    public $isoCode;
     /**
      * @var boolean True if this customer record is specifically used for bill-to purposes.
      */

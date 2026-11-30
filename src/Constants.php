@@ -2,7 +2,7 @@
 namespace Avalara;
 use GuzzleHttp\Client;
 
-define('AVATAX_SDK_VERSION', '26.10.3');
+define('AVATAX_SDK_VERSION', '26.11.1');
 
 /*****************************************************************************
  *                                                                           *
@@ -1308,6 +1308,11 @@ class ErrorCodeId
      * Permission not granted by the user's security role or custom roles
      */
     const C_CUSTOMROLEPERMISSIONREQUIRED = 4040;
+
+    /**
+     * Permission cannot be granted to a custom security role because the caller does not hold it
+     */
+    const C_CANNOTGRANTCUSTOMROLEPERMISSION = 4041;
 
     /**
      * Error string from the service unknown
@@ -2706,6 +2711,11 @@ class ReportSource
      */
     const C_DOCUMENT = 8;
 
+    /**
+     * committed document lines exported to the SVR (VAT) platform
+     */
+    const C_SVREXPORT = 9;
+
 }
 
 /**
@@ -3931,6 +3941,32 @@ class TaxOverrideType
 
 /**
  * Swagger Name: AvaTaxClient
+ * Indicates which tax figure was chosen as authoritative during tax
+ *  reconciliation (comparing the tax the customer collected against the tax
+ *  AvaTax recalculated). Numeric values must match the seed rows of the
+ *  dbo.TaxBasis lookup table in the AvaTaxAccount database.
+ */
+class TaxBasis
+{
+    /**
+     * The collected tax was used as the final tax to remit.
+     */
+    const C_COLLECTED = 0;
+
+    /**
+     * The AvaTax-recalculated tax was used as the final tax to remit.
+     */
+    const C_RECALCULATED = 1;
+
+    /**
+     * Collected and recalculated tax matched; no variance.
+     */
+    const C_NOVARIANCE = 2;
+
+}
+
+/**
+ * Swagger Name: AvaTaxClient
  * 
  */
 class RateType
@@ -4401,6 +4437,11 @@ class SecurityRoleId
      * AvaTaxOnlyUserAdmin
      */
     const C_AVATAXONLYUSERADMIN = 36;
+
+    /**
+     * CustomRole
+     */
+    const C_CUSTOMROLE = 38;
 
 }
 
