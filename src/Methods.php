@@ -869,7 +869,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * ### Security Policies
      * 
-     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, FirmAdmin, SSTAdmin, SystemAdmin, SystemOperator, TechnicalSupportAdmin.
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, SystemAdmin, SystemOperator, TechnicalSupportAdmin, TechnicalSupportUser.
      * Swagger Name: AvaTaxClient
      * 
      * @param int $companyId The ID of the company that owns this batch.
@@ -1301,6 +1301,39 @@ class AvaTaxClient extends AvaTaxClientBase
     }
 
     /**
+     * Delete purchase order numbers from a certificate
+     *
+     * Delete one or more purchase order numbers from this certificate.
+     *  
+     * Send the PO number id returned by `$include=po_numbers`, or the PO number itself when that value appears only once on the certificate.
+     * When the same PO number is stored more than once, delete by id.
+     *  
+     * Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage.
+     * Companies that do not have this storage system set up will see `CertCaptureNotConfiguredError` when they call exemption
+     * certificate related APIs. To check if this is set up for a company, call `GetCertificateSetup`. To request setup of exemption
+     * certificate storage for this company, call `RequestCertificateSetup`.
+     * 
+     * ### Security Policies
+     * 
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+     * * This API depends on the following active services:*Required* (all): AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param int $companyId The unique ID number of the company that recorded this certificate
+     * @param int $id The unique ID number of this certificate
+     * @param DeletePoNumberModel[] $model The purchase order numbers to delete. Each item supplies an id or a poNumber. When id is present, it is used.
+     * @return \stdClass
+     */
+    public function deleteCertificatePoNumbers($companyId, $id, $model)    {
+        $path = "/api/v2/companies/{$companyId}/certificates/{$id}/po-numbers";
+        $guzzleParams = [
+            'query' => [],
+            'body' => json_encode($model)
+        ];
+        return $this->restCall($path, 'DELETE', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
      * Download an image for this certificate
      *
      * Download an image or PDF file for this certificate.
@@ -1362,6 +1395,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
      * * custom_fields - Retrieves custom fields set for this certificate
      * * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+     * * product_exemptions - Retrieves the product exemption categories the certificate is limited to
      *  
      * Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage.
      * Companies that do not have this storage system set up will see `CertCaptureNotConfiguredError` when they call exemption
@@ -1376,7 +1410,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * @param int $companyId The ID number of the company that recorded this certificate
      * @param int $id The unique ID number of this certificate
-     * @param string $include OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following:      * customers - Retrieves the list of customers linked to the certificate.   * po_numbers - Retrieves all PO numbers tied to the certificate.   * attributes - Retrieves all attributes applied to the certificate.   * histories - Retrieves the certificate update history   * jobs - Retrieves the jobs for this certificate   * jobs.phases - Retrieves the jobs along with their phases   * jobs.tasks - Retrieves the jobs along with their phases and the tasks within each phase   * logs - Retrieves the certificate log   * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid   * custom_fields - Retrieves custom fields set for this certificate   * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+     * @param string $include OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following:      * customers - Retrieves the list of customers linked to the certificate.   * po_numbers - Retrieves all PO numbers tied to the certificate.   * attributes - Retrieves all attributes applied to the certificate.   * histories - Retrieves the certificate update history   * jobs - Retrieves the jobs for this certificate   * jobs.phases - Retrieves the jobs along with their phases   * jobs.tasks - Retrieves the jobs along with their phases and the tasks within each phase   * logs - Retrieves the certificate log   * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid   * custom_fields - Retrieves custom fields set for this certificate   * jurisdictions - Retrieves the list of jurisdictions associated with the certificate   * product_exemptions - Retrieves the product exemption categories the certificate is limited to
      * @return \stdClass
      */
     public function getCertificate($companyId, $id, $include=null)    {
@@ -1748,6 +1782,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid
      * * custom_fields - Retrieves custom fields set for this certificate
      * * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
+     * * product_exemptions - Retrieves the product exemption categories the certificate is limited to
      *  
      * Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage.
      * Companies that do not have this storage system set up will see `CertCaptureNotConfiguredError` when they call exemption
@@ -1761,8 +1796,8 @@ class AvaTaxClient extends AvaTaxClientBase
      * Swagger Name: AvaTaxClient
      * 
      * @param int $companyId The ID number of the company to search
-     * @param string $include OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following:      * customers - Retrieves the list of customers linked to the certificate.   * po_numbers - Retrieves all PO numbers tied to the certificate.   * attributes - Retrieves all attributes applied to the certificate.   * histories - Retrieves the certificate update history   * jobs - Retrieves the jobs for this certificate   * jobs.phases - Retrieves the jobs along with their phases   * jobs.tasks - Retrieves the jobs along with their phases and the tasks within each phase   * logs - Retrieves the certificate log   * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid   * custom_fields - Retrieves custom fields set for this certificate   * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
-     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages
+     * @param string $include OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following:      * customers - Retrieves the list of customers linked to the certificate.   * po_numbers - Retrieves all PO numbers tied to the certificate.   * attributes - Retrieves all attributes applied to the certificate.   * histories - Retrieves the certificate update history   * jobs - Retrieves the jobs for this certificate   * jobs.phases - Retrieves the jobs along with their phases   * jobs.tasks - Retrieves the jobs along with their phases and the tasks within each phase   * logs - Retrieves the certificate log   * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid   * custom_fields - Retrieves custom fields set for this certificate   * jurisdictions - Retrieves the list of jurisdictions associated with the certificate   * product_exemptions - Retrieves the product exemption categories the certificate is limited to
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages
      * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
      * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
      * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
@@ -2279,8 +2314,9 @@ class AvaTaxClient extends AvaTaxClientBase
      * Create VAT Numbers for a company
      *
      * Create one or more VAT number records for a company.
-     * Each record is validated synchronously against the ELR / Directory Search service
-     * (which proxies VIES). The response includes validation results:
+     * Each record is validated synchronously through ELR against the relevant tax authority
+     * (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel).
+     * The response includes validation results:
      * `vatNumberStatus`, `registeredBusinessName`, `businessNameStatus`, `validationDate`,
      * and `validationSource`.
      * 
@@ -2728,7 +2764,8 @@ class AvaTaxClient extends AvaTaxClientBase
      * Retrieve all VAT Numbers associated with this company.
      *  
      * A VAT Number represents a customer's VAT identification number that has been validated
-     * against VIES (VAT Information Exchange System).
+     * through ELR against the relevant tax authority (VIES for EU/NI, ABR for Australia,
+     * GSTN for India, Israel Tax Authority for Israel).
      *  
      * Search for specific records using the `$filter` parameter. Supported filters include:
      * * `vatNumber` - Filter by VAT number
@@ -2736,7 +2773,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * * `vatNumberStatus` - Filter by VAT number validation status (0=NotValidated, 1=Valid, 2=Invalid, 3=Error)
      * * `businessNameStatus` - Filter by business name comparison status (0=NotValidated, 1=Valid, 2=Invalid, 3=Error)
      * * `businessName` - Filter by business name
-     * * `validationSource` - Filter by validation source ('VIES' or 'ELR')
+     * * `validationSource` - Filter by validation source ('VIES', 'ABN', 'GSTIN', or 'ITA')
      * * `validationDate` - Filter by last validation timestamp (e.g., `validationDate gt 2026-01-01`)
      * * `createdDate` - Filter by record creation timestamp (e.g., `createdDate ge 2026-01-01`)
      * * `modifiedDate` - Filter by record modification timestamp (e.g., `modifiedDate gt 2026-05-01T00:00:00Z`)
@@ -2915,8 +2952,8 @@ class AvaTaxClient extends AvaTaxClientBase
      * validation-related fields (`vatNumberStatus`, `registeredBusinessName`,
      * `businessNameStatus`, `validationDate`, `validationSource`) are managed by the
      * system and are refreshed automatically: every successful PUT re-triggers a
-     * synchronous VAT validation against the ELR / Directory Search service (which
-     * proxies VIES). This makes "Fix" flows work as expected — correcting an
+     * synchronous VAT validation through ELR against the relevant tax authority (VIES for EU/NI,
+     * ABR for Australia, GSTN for India, Israel Tax Authority for Israel). This makes "Fix" flows work as expected — correcting an
      * invalid VAT number immediately updates its status.
      * 
      * ### Security Policies
@@ -2941,8 +2978,9 @@ class AvaTaxClient extends AvaTaxClientBase
     /**
      * Validate a VAT Number without storing it
      *
-     * Performs a synchronous VAT number validation against the ELR / Directory Search service
-     * (which proxies VIES) without persisting any record in the `CustomerVatNumber` table.
+     * Performs a synchronous VAT number validation through ELR against the relevant tax authority
+     * (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel)
+     * without persisting any record in the `CustomerVatNumber` table.
      *  
      * This is useful for UI flows that allow the user to "test" a VAT number before
      * deciding whether to add it. The response payload mirrors the shape returned by
@@ -3929,8 +3967,8 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * @param int $companyId The unique ID number of the company that recorded this customer
      * @param string $customerCode The unique code representing this customer
-     * @param string $include OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following:      * customers - Retrieves the list of customers linked to the certificate.   * po_numbers - Retrieves all PO numbers tied to the certificate.   * attributes - Retrieves all attributes applied to the certificate.   * histories - Retrieves the certificate update history   * jobs - Retrieves the jobs for this certificate   * logs - Retrieves the certificate log   * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid   * custom_fields - Retrieves custom fields set for this certificate   * jurisdictions - Retrieves the list of jurisdictions associated with the certificate
-     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages
+     * @param string $include OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following:      * customers - Retrieves the list of customers linked to the certificate.   * po_numbers - Retrieves all PO numbers tied to the certificate.   * attributes - Retrieves all attributes applied to the certificate.   * histories - Retrieves the certificate update history   * jobs - Retrieves the jobs for this certificate   * logs - Retrieves the certificate log   * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid   * custom_fields - Retrieves custom fields set for this certificate   * jurisdictions - Retrieves the list of jurisdictions associated with the certificate   * product_exemptions - Retrieves the product exemption categories the certificate is limited to
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages
      * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
      * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
      * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
@@ -4109,7 +4147,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * @param int $companyId The unique ID number of the company that recorded this customer
      * @param string $include OPTIONAL - You can specify any of the values in `certificates`, `attributes`, `active_certificates`, `histories`, `logs`, `jobs`, `billTos`, `shipTos`, `shipToStates`, and `custom_fields` to fetch additional information for this certificate.
-     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* isoCode
      * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
      * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
      * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
@@ -5220,6 +5258,39 @@ class AvaTaxClient extends AvaTaxClientBase
         $path = "/api/v2/definitions/certificateexposurezones";
         $guzzleParams = [
             'query' => ['$filter' => $filter, '$top' => $top, '$skip' => $skip, '$orderBy' => $orderBy],
+            'body' => null
+        ];
+        return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
+     * List product exemption categories defined by a company
+     *
+     * List the product exemption categories defined by a company either specified by the user or the user's default company.
+     *  
+     * A product exemption category groups the tax codes an exemption certificate can be limited to. A certificate
+     * limited to one or more categories is only exempt for transaction lines whose tax code belongs to one of
+     * those categories. Categories are configured in the exemption certificate management portal and are
+     * identified by name.
+     *  
+     * To see the categories a certificate is limited to, specify `$include=product_exemptions` when calling
+     * `GetCertificate` or `QueryCertificates`.
+     *  
+     * If you see the 'CertCaptureNotConfiguredError', please use CheckProvision and RequestProvision endpoints to
+     * check and provision account.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param int $companyid Id of the company the user wish to fetch the product exemption categories from. If not specified the API will use user's default company.
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* taxCodes
+     * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
+     * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
+     * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
+     * @return \stdClass
+     */
+    public function listCertificateProductExemptionCategories($companyid=null, $filter=null, $top=null, $skip=null, $orderBy=null)    {
+        $path = "/api/v2/definitions/certificateproductexemptioncategories";
+        $guzzleParams = [
+            'query' => ['companyid' => $companyid, '$filter' => $filter, '$top' => $top, '$skip' => $skip, '$orderBy' => $orderBy],
             'body' => null
         ];
         return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
@@ -7348,9 +7419,9 @@ class AvaTaxClient extends AvaTaxClientBase
      * Creates a new ecommerce token.
      *  
      * This API is used to create a new ecommerce token. An ecommerce token is required in order to launch the ECM/CertCapture ecommerce plugin. Create a separate token for each of your ECM/CertCapture customers.
-     * 
+     *  
      * Use the SDK to embed ECM’s document submission form into your ecommerce platform or online store. Once the token is created, place the returned token value for that customer record in the token field in your ecommerce SDK code. This allows customers to manage their exemption certificates before or after making the purchase. More information is available in the [ECM/CertCapture integration guide](https://developer.avalara.com/document-management/set-up-ecm-for-ecommerce/ecm-in-ecom-environments/).
-     * 
+     *  
      * You can also use the [ecommerce Plugin Demo](https://developer.avalara.com/certcapture/cert-demo/) on developer.avalara.com to test generating a token. Using your AvaTax username and password, try generating the token and combining it with various parameters.
      * 
      * ### Security Policies
@@ -8077,6 +8148,129 @@ class AvaTaxClient extends AvaTaxClientBase
     }
 
     /**
+     * Retrieve a single tax region from the AvaTaxGlobal database.
+     *
+     * This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+     * 
+     * ### Security Policies
+     * 
+     * * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param int $id The ID of the tax region to retrieve.
+     * @return \stdClass
+     */
+    public function getGlobalTaxRegion($id)    {
+        $path = "/api/v2/compliance/global/taxregions/{$id}";
+        $guzzleParams = [
+            'query' => [],
+            'body' => null
+        ];
+        return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
+     * Retrieve StateConfig information from the AvaTaxGlobal database.
+     *
+     * This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+     * 
+     * ### Security Policies
+     * 
+     * * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* endDate, hasBoundary, createDate
+     * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
+     * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
+     * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
+     * @return \stdClass
+     */
+    public function queryGlobalStateConfig($filter=null, $top=null, $skip=null, $orderBy=null)    {
+        $path = "/api/v2/compliance/global/stateconfig";
+        $guzzleParams = [
+            'query' => ['$filter' => $filter, '$top' => $top, '$skip' => $skip, '$orderBy' => $orderBy],
+            'body' => null
+        ];
+        return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
+     * Retrieve all tax rates from the AvaTaxGlobal database.
+     *
+     * This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+     * 
+     * ### Security Policies
+     * 
+     * * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* createDate, source, currencyCode, uomId
+     * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
+     * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
+     * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
+     * @return \stdClass
+     */
+    public function queryGlobalTaxRates($filter=null, $top=null, $skip=null, $orderBy=null)    {
+        $path = "/api/v2/compliance/global/taxrates";
+        $guzzleParams = [
+            'query' => ['$filter' => $filter, '$top' => $top, '$skip' => $skip, '$orderBy' => $orderBy],
+            'body' => null
+        ];
+        return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
+     * Retrieve all tax region jurisdictions from the AvaTaxGlobal database.
+     *
+     * This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+     * 
+     * ### Security Policies
+     * 
+     * * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* createDate
+     * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
+     * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
+     * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
+     * @return \stdClass
+     */
+    public function queryGlobalTaxRegionJurisdictions($filter=null, $top=null, $skip=null, $orderBy=null)    {
+        $path = "/api/v2/compliance/global/taxregionjurisdictions";
+        $guzzleParams = [
+            'query' => ['$filter' => $filter, '$top' => $top, '$skip' => $skip, '$orderBy' => $orderBy],
+            'body' => null
+        ];
+        return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
+     * Retrieve all tax regions from the AvaTaxGlobal database.
+     *
+     * This API is restricted to compliance, tech support, and firm-level users. Data is sourced from the AvaTaxGlobal database.
+     * 
+     * ### Security Policies
+     * 
+     * * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* county, city, taxRegionSignatureCode, effDate, endDate, createDate, jurisdictions
+     * @param string $include A comma separated list of objects to fetch underneath this tax region. Supports "Jurisdictions".
+     * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
+     * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
+     * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
+     * @return \stdClass
+     */
+    public function queryGlobalTaxRegions($filter=null, $include=null, $top=null, $skip=null, $orderBy=null)    {
+        $path = "/api/v2/compliance/global/taxregions";
+        $guzzleParams = [
+            'query' => ['$filter' => $filter, '$include' => $include, '$top' => $top, '$skip' => $skip, '$orderBy' => $orderBy],
+            'body' => null
+        ];
+        return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
      * Parse natural language query into structured filters
      *
      * Parse natural language queries into structured API filters. This endpoint forwards the query to NLQ (Natural Language Query)
@@ -8241,6 +8435,28 @@ class AvaTaxClient extends AvaTaxClientBase
         ];
         $headerParams=['x-Avalara-Batch-Id' => $x_Avalara_Batch_Id, 'x-Avalara-Is-Last-Chunk' => $x_Avalara_Is_Last_Chunk, 'x-Avalara-Tax-Mode' => $x_Avalara_Tax_Mode];
         return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION, $headerParams );
+    }
+
+    /**
+     * Save the HS Duty Detail for an item into the database.
+     *
+     * ### Security Policies
+     * 
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param int $companyId The ID of the company for which you want to create these duty quotes.
+     * @param int $itemId The ID of the item for which you want to create duty quotes.
+     * @param ItemHSDutyDetailModel[] $model Item HS Duty Quote pass-through envelope input Model
+     * @return \stdClass
+     */
+    public function createHSDutyDetail($companyId, $itemId, $model)    {
+        $path = "/api/v2/companies/{$companyId}/items/{$itemId}/hscode/dutydetails";
+        $guzzleParams = [
+            'query' => [],
+            'body' => json_encode($model)
+        ];
+        return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION );
     }
 
     /**
@@ -8410,9 +8626,15 @@ class AvaTaxClient extends AvaTaxClientBase
      * Creates a batch to generate tax code recommendations asynchronously.
      *
      * Creates a new batch for asynchronous tax code recommendations processing.
-     * The batch is processed asynchronously, and you can check the status using the GetBatchTaxCodeRecommendations endpoint.
+     * The batch is processed asynchronously; check its status with the GetBatchTaxCodeRecommendations endpoint.
+     * Recommendations (and data quality) are returned from that endpoint, not from this response.
      *  
-     * Maximum items created per request: 2,000 (subject to change).
+     * The `thinkingMode` query parameter applies to the whole batch and is fixed at batch-creation time.
+     * A batch created with `thinkingMode=high` can contain only one item.
+     *  
+     * The `X-Avalara-Client` header is required for this API; a missing header returns 400 Bad Request.
+     *  
+     * The maximum number of items that can be created in a single call is 2,000 (This limit is subject to change).
      *  
      * Batches are automatically deleted after 1 day.
      * 
@@ -8421,14 +8643,15 @@ class AvaTaxClient extends AvaTaxClientBase
      * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
      * Swagger Name: AvaTaxClient
      * 
-     * @param int $companyId The unique ID of the company.
-     * @param ItemTaxcodeRecommendationBatchesInputModel[] $model The list of items to include in the batch (maximum 2,000).
+     * @param int $companyId The ID of the company to get tax code recommendations for.
+     * @param string $thinkingMode Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.
+     * @param ItemTaxcodeRecommendationBatchesInputModel[] $model Array of items to process (maximum 2,000).
      * @return \stdClass
      */
-    public function createTaxcodeBatch($companyId, $model)    {
+    public function createTaxcodeBatch($companyId, $thinkingMode=null, $model=null)    {
         $path = "/api/v2/companies/{$companyId}/taxcode-recommendations/batches";
         $guzzleParams = [
-            'query' => [],
+            'query' => ['thinkingMode' => $thinkingMode],
             'body' => json_encode($model)
         ];
         return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION );
@@ -8540,6 +8763,28 @@ class AvaTaxClient extends AvaTaxClientBase
         $path = "/api/v2/companies/{$companyId}/items/{$itemId}/hscode-classifications-status/{$id}";
         $guzzleParams = [
             'query' => [],
+            'body' => null
+        ];
+        return $this->restCall($path, 'DELETE', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
+     * Delete HS Duty Detail for the CompanyId, ItemId and CountryOfImport
+     *
+     * ### Security Policies
+     * 
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param int $companyId The ID of the company.
+     * @param int $itemId The ID of the item.
+     * @param string $countryOfImport The country of import (required).
+     * @return \stdClass
+     */
+    public function deleteHSDutyDetail($companyId, $itemId, $countryOfImport)    {
+        $path = "/api/v2/companies/{$companyId}/items/{$itemId}/hscode/dutydetails";
+        $guzzleParams = [
+            'query' => ['countryOfImport' => $countryOfImport],
             'body' => null
         ];
         return $this->restCall($path, 'DELETE', $guzzleParams, AVATAX_SDK_VERSION );
@@ -8758,12 +9003,13 @@ class AvaTaxClient extends AvaTaxClientBase
      * @param int $companyId The ID of the company to which this item belongs.
      * @param int $itemId The ID of the item whose classification status you want to update.
      * @param string $country The country of the HS code classification request status record that is to be updated.
+     * @param boolean $isExport If true, operate against the Schedule B / HTSB (export) code set instead of the default HTS (import) code set.
      * @return \stdClass
      */
-    public function dismissHSCodeClassificationStatus($companyId, $itemId, $country)    {
+    public function dismissHSCodeClassificationStatus($companyId, $itemId, $country, $isExport=null)    {
         $path = "/api/v2/companies/{$companyId}/items/{$itemId}/hscode-classifications-status/\$dismiss";
         $guzzleParams = [
-            'query' => ['country' => $country],
+            'query' => ['country' => $country, 'isExport' => null === $isExport ? null : json_encode($isExport)],
             'body' => null
         ];
         return $this->restCall($path, 'PUT', $guzzleParams, AVATAX_SDK_VERSION );
@@ -8792,12 +9038,37 @@ class AvaTaxClient extends AvaTaxClientBase
     }
 
     /**
+     * Fetch the HS Duty Detail from quoting/MTCC, no database persistence.
+     *
+     * This endpoint does not save data. Use the CreateHSDutyDetail endpoint to save it.
+     * 
+     * ### Security Policies
+     * 
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param int $companyId The ID of the company for which you want to get additional HS Duty Details.
+     * @param int $itemId The unique ID of the item for which you want to get additional HS Duty Details.
+     * @param ItemHSDutyDetailFetchInputModel[] $model Item HS Duty Detail fetch input Model
+     * @return \stdClass
+     */
+    public function fetchHSDutyDetail($companyId, $itemId, $model)    {
+        $path = "/api/v2/companies/{$companyId}/items/{$itemId}/hscode/dutydetails/\$fetch";
+        $guzzleParams = [
+            'query' => [],
+            'body' => json_encode($model)
+        ];
+        return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
      * Retrieves the status and results of a tax code recommendation batch.
      *
-     * Retrieves the status and results of a tax code recommendation batch for the specified company.
-     * If the batch status is "Completed", the response includes the tax code recommendations for all items in the batch.
-     * If the batch status is "Waiting", "Processing", or any other non-complete status, only the status information is returned.
-     * Returns '404 Not Found' if the batch has been deleted or does not exist.
+     * Retrieves the status of a tax code recommendation batch created with CreateTaxcodeBatch.
+     * When the batch status is `Completed`, the response also includes the tax code recommendations, and the data quality (`dqLabel` / `dqIssues`) of each item, for all items in the batch.
+     * For any other status only the status information is returned.
+     *  
+     * Returns '404 Not Found' if the company or the batch does not exist, or the batch has been deleted.
      *  
      * Batches are automatically deleted after 1 day.
      * 
@@ -8806,8 +9077,8 @@ class AvaTaxClient extends AvaTaxClientBase
      * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
      * Swagger Name: AvaTaxClient
      * 
-     * @param int $companyId The unique ID of the company.
-     * @param int $batchId The unique ID of the recommendation batch.
+     * @param int $companyId The ID of the company that owns the batch.
+     * @param int $batchId The ID of the batch, as returned by CreateTaxcodeBatch.
      * @return \stdClass
      */
     public function getBatchTaxCodeRecommendations($companyId, $batchId)    {
@@ -8838,6 +9109,28 @@ class AvaTaxClient extends AvaTaxClientBase
         $path = "/api/v2/companies/{$companyId}/items/hscode-classification/\$get-sla";
         $guzzleParams = [
             'query' => [],
+            'body' => null
+        ];
+        return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
+     * Fetches the HS Duty Detail for the given CompanyId, ItemId and CountryOfImport
+     *
+     * ### Security Policies
+     * 
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param int $companyId The ID of the company.
+     * @param int $itemId The ID of the item.
+     * @param string $countryOfImport The country of import (required).
+     * @return \stdClass
+     */
+    public function getHSDutyDetail($companyId, $itemId, $countryOfImport)    {
+        $path = "/api/v2/companies/{$companyId}/items/{$itemId}/hscode/dutydetails";
+        $guzzleParams = [
+            'query' => ['countryOfImport' => $countryOfImport],
             'body' => null
         ];
         return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
@@ -9076,28 +9369,31 @@ class AvaTaxClient extends AvaTaxClientBase
     /**
      * Get the real-time tax code recommendations for the specified items without saving item data.
      *
-     * Provides immediate tax code recommendations for item details submitted in the request. Item data is processed only for recommendation purposes and is not persisted.
+     * Generates real-time tax code recommendations for provided item details.
      *  
-     * Maximum items per request: 50 (subject to change).
+     * For callers that identify themselves via X-Avalara-Client: AVATAXUI, each item in the request must include itemId (the primary key of an existing item within this company); the recommendation is persisted against that item. For every other caller, itemId is optional and ignored — no data is stored and behavior is unchanged from before.
+     *  
+     * The maximum number of items that can be processed in a single call is 50 (This limit is subject to change).
+     *  
+     * The recommendation depth is controlled by the `thinkingMode` query parameter. Response time grows with the mode and the number of items; a request that does not complete in time returns 504 Gateway Timeout. The timeout is 20 seconds, or 36 seconds for callers that identify themselves as AVATAXUI. If a request with several items times out, retry with fewer items. If a request with `thinkingMode=high` times out, it is already limited to one item, so use CreateTaxcodeBatch instead. Data quality (`dqLabel` / `dqIssues`) is returned for any mode whenever downstream services report it for the item.
      * 
      * ### Security Policies
      * 
      * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
      * Swagger Name: AvaTaxClient
      * 
-     * @param int $companyId The unique ID of the company.
-     * @param string $x_Avalara_Tax_Mode Optional. The `X-Avalara-Tax-Mode` header (Accepted values:'HIGH', 'MEDIUM', 'LOW'). Governs downstream ICP tax code classification.
-     * @param ItemTaxcodeRecommendationBatchesInputModel[] $model The list of items to analyze for tax code recommendations (maximum 50).
+     * @param int $companyId The ID of the company to get tax code recommendations for.
+     * @param string $thinkingMode Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.
+     * @param ItemTaxcodeRecommendationBatchesInputModel[] $model Array of items for which to get tax code recommendations (maximum 50).
      * @return \stdClass
      */
-    public function getSyncTaxCodeRecommendations($companyId, $x_Avalara_Tax_Mode=null, $model=null)    {
+    public function getSyncTaxCodeRecommendations($companyId, $thinkingMode=null, $model=null)    {
         $path = "/api/v2/companies/{$companyId}/\$taxcode-recommendations";
         $guzzleParams = [
-            'query' => [],
+            'query' => ['thinkingMode' => $thinkingMode],
             'body' => json_encode($model)
         ];
-        $headerParams=['x-Avalara-Tax-Mode' => $x_Avalara_Tax_Mode];
-        return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION, $headerParams );
+        return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION );
     }
 
     /**
@@ -9636,6 +9932,28 @@ class AvaTaxClient extends AvaTaxClientBase
     }
 
     /**
+     * Update the HS Duty detail already saved in the database.
+     *
+     * ### Security Policies
+     * 
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param int $companyId The ID of the company for which you want to update these duty quotes.
+     * @param int $itemId The ID of the item for which you want to update duty quotes.
+     * @param ItemHSDutyDetailModel[] $model Item HS Duty Quote pass-through envelope input Model
+     * @return \stdClass
+     */
+    public function updateHSDutyDetail($companyId, $itemId, $model)    {
+        $path = "/api/v2/companies/{$companyId}/items/{$itemId}/hscode/dutydetails";
+        $guzzleParams = [
+            'query' => [],
+            'body' => json_encode($model)
+        ];
+        return $this->restCall($path, 'PUT', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
      * Update an existing image for an item.
      *
      * This endpoint allows users to update the existing image associated with a specific item by uploading a new image file.
@@ -9841,13 +10159,14 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * @param int $companyId The company ID.
      * @param int $itemId The item ID.
+     * @param boolean $isExport If true, classify against the Schedule B / HTSB (export) code set instead of the default HTS (import) code set.
      * @param ItemClassificationInputModel[] $model The item classifications you want to create.
      * @return \stdClass
      */
-    public function upsertItemClassifications($companyId, $itemId, $model=null)    {
+    public function upsertItemClassifications($companyId, $itemId, $isExport=null, $model=null)    {
         $path = "/api/v2/companies/{$companyId}/items/{$itemId}/classifications";
         $guzzleParams = [
-            'query' => [],
+            'query' => ['isExport' => null === $isExport ? null : json_encode($isExport)],
             'body' => json_encode($model)
         ];
         return $this->restCall($path, 'PUT', $guzzleParams, AVATAX_SDK_VERSION );
@@ -10984,7 +11303,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * sales, purchases, inventory transfer, and returns (also called refunds).
      *  
      * Any changes made to a committed transaction will generate a transaction history.
-     * 
+     *  
      * NOTE: If your companyCode or transactionCode contains any of these characters /, +, ? or a space please use the following encoding before making a request:
      * * Replace '/' with '\_-ava2f-\_' For example: document/Code becomes document_-ava2f-_Code
      * * Replace '+' with '\_-ava2b-\_' For example: document+Code becomes document_-ava2b-_Code
@@ -11057,7 +11376,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * ### Security Policies
      * 
-     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
      * * This API depends on the following active services:*Required* (all): AvaTaxPro.
      * Swagger Name: AvaTaxClient
      * 
@@ -11262,7 +11581,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * * LinesOnly (omit details - reduces API response size)
      *  
      * If you omit the `$include` parameter, the API will assume you want `Summary,Addresses`.
-     * 
+     *  
      * NOTE: If your companyCode or transactionCode contains any of these characters /, +, ? or a space please use the following encoding before making a request:
      * * Replace '/' with '\_-ava2f-\_' For example: document/Code becomes document_-ava2f-_Code
      * * Replace '+' with '\_-ava2b-\_' For example: document+Code becomes document_-ava2b-_Code
@@ -11273,7 +11592,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * ### Security Policies
      * 
-     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
      * * This API depends on the following active services:*Required* (all): AvaTaxPro.
      * Swagger Name: AvaTaxClient
      * 
@@ -11312,7 +11631,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * ### Security Policies
      * 
-     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ProStoresOperator, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ProStoresOperator, SSTAdmin, TechnicalSupportAdmin.
      * * This API depends on the following active services:*Required* (all): AvaTaxPro.
      * Swagger Name: AvaTaxClient
      * 
@@ -12557,7 +12876,7 @@ class AvaTaxClient extends AvaTaxClientBase
      *  
      * When `reportType` is `audit`, the `reportSubType` field supports the following valid table names:
      * `NEXUS`, `USER`, `COMPANY`, `ACCOUNT`, `COMPANYLOCATION`, `ACCOUNTSETTING`, `COMPANYLOCATIONSETTING`,
-     * `COMPANYSETTING`, `TAXCODE`, `TAXRULE`, `ADDRESSSERVICECONFIG`, `AUDITADVANCEDRULE`, `COMPANYCONTACT`,
+     * `COMPANYSETTING`, `TAXCODE`, `TAXRULE`, `ADDRESSSERVICECONFIG`, `CUSTOMRULE`, `COMPANYCONTACT`,
      * `COMPANYLOCATIONPARAMETERDETAIL`, `COMPANYLOCATIONSETTINGCONFIG`, `COMPANYPARAMETERDETAIL`, `COMPANYRETURN`,
      * `COMPANYRETURNSETTING`, `ITEM`, `SERVICE`, `EXEMPTCERT`, `AVACERTSERVICECONFIG`, `JURISDICTIONOVERRIDE`, `COSTCENTER`,
      * `FILINGTASKSTATUSHISTORY`, `COMPANYSTATUSHISTORY`.
@@ -12664,11 +12983,16 @@ class AvaTaxClient extends AvaTaxClientBase
      *  
      * Set `compression` to `GZIP` to reduce the size of the report file and increase download speed.
      *  
-     * The currently supported reports are: **Document**, **Document Summary**, **Document Line**, **Document Line Detail**, **Multitax Line Detail**, **Liability**, **Tax Region**, **AP Document**, **AP Document Detail**, and **Document Line Detail All Taxes**.
+     * The currently supported reports are: **Document**, **Document Summary**, **Document Line**, **Document Line Detail**, **Multitax Line Detail**, **Liability**, **Tax Region**, **AP Document**, **AP Document Detail**, **Document Line Detail All Taxes**, and **SVR Export**.
+     *  
+     * The **SVR Export** (`reportSource` = `SVREXPORT`) sends committed document lines to the SVR platform instead of producing a file,
+     * so it reaches `Completed` without a file to download. It requires `startDate` and `endDate`; `dateFilter` must be
+     * `ModifiedDate` (the default) or `DocumentDate`, and a `DocumentDate` range can be at most 7 days. A window that was already
+     * exported is skipped unless `isOverwrite` is `true`.
      * 
      * ### Security Policies
      * 
-     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
      * Swagger Name: AvaTaxClient
      * 
      * @param int $companyId The unique ID number of the company to report on.
@@ -14095,7 +14419,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * To generate a refund for a transaction, use the `RefundTransaction` API.
      *  
      * An address is required for calculation. If no address is provided at the line level, the document level address will be used.
-     * 
+     *  
      * If you don't specify the field `type` in your request, you will get an estimate of type `SalesOrder`, which will not be recorded in the database.
      *  
      * A transaction represents a unique potentially taxable action that your company has recorded, and transactions include actions like
@@ -14120,7 +14444,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * ### Security Policies
      * 
-     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
      * * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.
      * Swagger Name: AvaTaxClient
      * 
@@ -14156,7 +14480,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * To generate a refund for a transaction, use the `RefundTransaction` API.
      *  
      * An address is required for calculation. If no address is provided at the line level, the document level address will be used.
-     * 
+     *  
      * The field `type` identifies the kind of transaction - for example, a sale, purchase, or refund. If you do not specify
      * a `type` value, you will receive an estimate of type `SalesOrder`, which will not be recorded.
      *  
@@ -14186,7 +14510,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * ### Security Policies
      * 
-     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
      * * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.
      * Swagger Name: AvaTaxClient
      * 
@@ -14456,7 +14780,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * @param string $companyCode The company code of the company that recorded this transaction
      * @param int $dataSourceId Optionally filter transactions to those from a specific data source.
      * @param string $include Specifies objects to include in this fetch call
-     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* exchangeRateCurrencyCode, exchangeRateProvider, totalDiscount, lines, addresses, locationTypes, summary, taxDetailsByTaxType, parameters, userDefinedFields, messages, invoiceMessages, isFakeTransaction, deliveryTerms, apStatusCode, apStatus, vendorName, varianceAmount, customClearanceFees
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* exchangeRateCurrencyCode, exchangeRateProvider, totalDiscount, lines, addresses, locationTypes, summary, taxDetailsByTaxType, parameters, userDefinedFields, messages, invoiceMessages, isFakeTransaction, deliveryTerms, apStatusCode, apStatus, vendorName, varianceAmount, customClearanceFees, taxReconciliation
      * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
      * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
      * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
@@ -14507,7 +14831,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * ### Security Policies
      * 
-     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * * This API requires the user role Compliance Root User.
      * * This API depends on the following active services:*Returns* (at least one of): Mrs, MRSComplianceManager, AvaTaxCsp.*Firm Managed* (for accounts managed by a firm): ARA, ARAManaged.
      * Swagger Name: AvaTaxClient
      * 
@@ -14573,7 +14897,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * ### Security Policies
      * 
-     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
      * * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.
      * Swagger Name: AvaTaxClient
      * 
@@ -14746,7 +15070,7 @@ class AvaTaxClient extends AvaTaxClientBase
      *
      * ### Security Policies
      * 
-     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPAdmin, CSPTester, ProStoresOperator, ReturnsOnlyAccountAdmin, ReturnsOnlyAccountUser, ReturnsOnlyCompanyAdmin, ReturnsOnlyCompanyUser, SiteAdmin, SSTAdmin, SystemAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AccountUser, AvaTaxOnlyAccountAdmin, AvaTaxOnlyAccountUser, AvaTaxOnlyCompanyAdmin, AvaTaxOnlyCompanyUser, BatchServiceAdmin, CompanyAdmin, CompanyUser, CSPTester, FirmAdmin, ReturnsOnlyAccountAdmin, ReturnsOnlyCompanyAdmin, SSTAdmin, TechnicalSupportAdmin, TechnicalSupportUser.
      * * This API depends on the following active services:*Required* (all): AvaTaxPro, BasicReturns.
      * Swagger Name: AvaTaxClient
      * 
@@ -15486,7 +15810,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * @param int $companyId The ID number of the company to search
      * @param string $include OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following:      * customers - Retrieves the list of vendors linked to the certificate.   * po_numbers - Retrieves all PO numbers tied to the certificate.   * attributes - Retrieves all attributes applied to the certificate.   * histories - Retrieves the certificate update history   * jobs - Retrieves the jobs for this certificate   * logs - Retrieves the certificate log   * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid   * custom_fields - Retrieves custom fields set for this certificate
-     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages
      * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
      * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
      * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
@@ -15648,7 +15972,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * @param int $companyId The unique ID number of the company that recorded this vendor
      * @param string $vendorCode The unique code representing this vendor
      * @param string $include OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following:      * vendors - Retrieves the list of vendors linked to the certificate.   * po_numbers - Retrieves all PO numbers tied to the certificate.   * attributes - Retrieves all attributes applied to the certificate.   * histories - Retrieves the certificate update history   * jobs - Retrieves the jobs for this certificate   * logs - Retrieves the certificate log   * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid   * custom_fields - Retrieves custom fields set for this certificate
-     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, ecmsId, ecmsStatus, pdf, pages
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages
      * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
      * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
      * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
@@ -15703,7 +16027,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * @param int $companyId The unique ID number of the company that recorded this vendor
      * @param string $include OPTIONAL - You can specify any of the values in `certificates`, `attributes`, `active_certificates`, `histories`, `logs`, `jobs`, `billTos`, `shipTos`, `shipToStates`, and `custom_fields` to fetch additional information for this certificate.
-     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* VendorAdditionalInfo
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* VendorAdditionalInfo, isoCode
      * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
      * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
      * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
