@@ -60,15 +60,15 @@ class ACHEntryDetailModel
 class APConfigSettingRequestModel
 {
     /**
-     * @var float The Amount Threshold To Ignore Transaction
+     * @var float The Amount Threshold To Ignore Transaction  Stored, but ignored for non-US rules.
      */
     public $amount;
     /**
-     * @var float The Amount Threshold To Mark Transaction For Manual Review
+     * @var float The Amount Threshold To Mark Transaction For Manual Review  Stored, but ignored for non-US rules.
      */
     public $amountToMarkForReview;
     /**
-     * @var boolean Ignore threshold when Vendor Charged Tax is zero
+     * @var boolean Ignore threshold when Vendor Charged Tax is zero  Stored, but ignored for non-US rules.
      */
     public $ignoreThresholdWhenVCTZero;
     /**
@@ -80,7 +80,7 @@ class APConfigSettingRequestModel
      */
     public $varianceForAccrue;
     /**
-     * @var float The Variance Percent
+     * @var float The Variance Percent  Stored, but ignored for non-US rules.
      */
     public $variancePercent;
     /**
@@ -88,49 +88,101 @@ class APConfigSettingRequestModel
      */
     public $apConfigToleranceType;
     /**
+     * @var string How the variance is compared with the thresholds: Amount (default), Percentage,  AmountAndPercentage (a step applies when the variance is within both its amount and percentage limits)  or AmountOrPercentage (a step applies when the variance is within either limit). The percentage is the  variance as a percentage of the calculated tax. For the last two types, each step that is set needs both its  amount and its percentage. (See TaxVarianceThresholdType::* for a list of allowable values)
+     */
+    public $taxVarianceThresholdType;
+    /**
      * @var float Pay Billed Do Not Accrue
      */
     public $payAsBilledNoAccrual;
+    /**
+     * @var float Pay Billed Do Not Accrue Percent
+     */
+    public $payAsBilledNoAccrualPercent;
     /**
      * @var float Pay Billed Accrue
      */
     public $payAsBilledAccrueUndercharge;
     /**
+     * @var float Pay Billed Accrue Percent
+     */
+    public $payAsBilledAccrueUnderchargePercent;
+    /**
      * @var float ShortPay Items UnderCharge
      */
     public $shortPayItemsAccrueUndercharge;
+    /**
+     * @var float ShortPay Items UnderCharge Percent
+     */
+    public $shortPayItemsAccrueUnderchargePercent;
     /**
      * @var float Review UnderCharge
      */
     public $markForReviewUndercharge;
     /**
+     * @var float Review UnderCharge Percent
+     */
+    public $markForReviewUnderchargePercent;
+    /**
      * @var float Reject UnderCharge
      */
     public $rejectUndercharge;
+    /**
+     * @var float Reject UnderCharge Percent
+     */
+    public $rejectUnderchargePercent;
     /**
      * @var float Pay As BilledOvercharge
      */
     public $payAsBilledOvercharge;
     /**
+     * @var float Pay As BilledOvercharge Percent
+     */
+    public $payAsBilledOverchargePercent;
+    /**
      * @var float Short Pay Avalara CalculatedTax
      */
     public $shortPayAvalaraCalculated;
+    /**
+     * @var float Short Pay Avalara CalculatedTax Percent
+     */
+    public $shortPayAvalaraCalculatedPercent;
     /**
      * @var float Short Pay Items
      */
     public $shortPayItemsAccrueOvercharge;
     /**
+     * @var float Short Pay Items Percent
+     */
+    public $shortPayItemsAccrueOverchargePercent;
+    /**
      * @var float Review OverCharge
      */
     public $markForReviewOvercharge;
+    /**
+     * @var float Review OverCharge Percent
+     */
+    public $markForReviewOverchargePercent;
     /**
      * @var float Reject OverCharge
      */
     public $rejectOvercharge;
     /**
+     * @var float Reject OverCharge Percent
+     */
+    public $rejectOverchargePercent;
+    /**
      * @var boolean Is Active
      */
     public $isActive;
+    /**
+     * @var string Country the rule applies to: an ISO 3166-1 alpha-2 code, or * for the default rule of countries without  their own rule (the default rule never applies to US, CA or IN). Defaults to US when not sent. CA is not allowed.
+     */
+    public $country;
+    /**
+     * @var string Currency of the amount thresholds (ISO 4217). Optional; a rule without a currency is treated as USD.  For every rule, US included, amount thresholds are converted to the document currency at the document date;  percentage thresholds are never converted.
+     */
+    public $currencyCode;
 }
 /**
  * AP Config Setting Response Model
@@ -151,15 +203,15 @@ class APConfigSettingSuccessResponseModel
      */
     public $meta;
     /**
-     * @var float The Amount Threshold To Ignore Transaction
+     * @var float The Amount Threshold To Ignore Transaction  Stored, but ignored for non-US rules.
      */
     public $amount;
     /**
-     * @var float The Amount Threshold To Mark Transaction For Manual Review
+     * @var float The Amount Threshold To Mark Transaction For Manual Review  Stored, but ignored for non-US rules.
      */
     public $amountToMarkForReview;
     /**
-     * @var boolean Ignore threshold when Vendor Charged Tax is zero
+     * @var boolean Ignore threshold when Vendor Charged Tax is zero  Stored, but ignored for non-US rules.
      */
     public $ignoreThresholdWhenVCTZero;
     /**
@@ -171,7 +223,7 @@ class APConfigSettingSuccessResponseModel
      */
     public $varianceForAccrue;
     /**
-     * @var float The Variance Percent
+     * @var float The Variance Percent  Stored, but ignored for non-US rules.
      */
     public $variancePercent;
     /**
@@ -179,49 +231,101 @@ class APConfigSettingSuccessResponseModel
      */
     public $apConfigToleranceType;
     /**
+     * @var string How the variance is compared with the thresholds: Amount (default), Percentage,  AmountAndPercentage (a step applies when the variance is within both its amount and percentage limits)  or AmountOrPercentage (a step applies when the variance is within either limit). The percentage is the  variance as a percentage of the calculated tax. For the last two types, each step that is set needs both its  amount and its percentage. (See TaxVarianceThresholdType::* for a list of allowable values)
+     */
+    public $taxVarianceThresholdType;
+    /**
      * @var float Pay Billed Do Not Accrue
      */
     public $payAsBilledNoAccrual;
+    /**
+     * @var float Pay Billed Do Not Accrue Percent
+     */
+    public $payAsBilledNoAccrualPercent;
     /**
      * @var float Pay Billed Accrue
      */
     public $payAsBilledAccrueUndercharge;
     /**
+     * @var float Pay Billed Accrue Percent
+     */
+    public $payAsBilledAccrueUnderchargePercent;
+    /**
      * @var float ShortPay Items UnderCharge
      */
     public $shortPayItemsAccrueUndercharge;
+    /**
+     * @var float ShortPay Items UnderCharge Percent
+     */
+    public $shortPayItemsAccrueUnderchargePercent;
     /**
      * @var float Review UnderCharge
      */
     public $markForReviewUndercharge;
     /**
+     * @var float Review UnderCharge Percent
+     */
+    public $markForReviewUnderchargePercent;
+    /**
      * @var float Reject UnderCharge
      */
     public $rejectUndercharge;
+    /**
+     * @var float Reject UnderCharge Percent
+     */
+    public $rejectUnderchargePercent;
     /**
      * @var float Pay As BilledOvercharge
      */
     public $payAsBilledOvercharge;
     /**
+     * @var float Pay As BilledOvercharge Percent
+     */
+    public $payAsBilledOverchargePercent;
+    /**
      * @var float Short Pay Avalara CalculatedTax
      */
     public $shortPayAvalaraCalculated;
+    /**
+     * @var float Short Pay Avalara CalculatedTax Percent
+     */
+    public $shortPayAvalaraCalculatedPercent;
     /**
      * @var float Short Pay Items
      */
     public $shortPayItemsAccrueOvercharge;
     /**
+     * @var float Short Pay Items Percent
+     */
+    public $shortPayItemsAccrueOverchargePercent;
+    /**
      * @var float Review OverCharge
      */
     public $markForReviewOvercharge;
+    /**
+     * @var float Review OverCharge Percent
+     */
+    public $markForReviewOverchargePercent;
     /**
      * @var float Reject OverCharge
      */
     public $rejectOvercharge;
     /**
+     * @var float Reject OverCharge Percent
+     */
+    public $rejectOverchargePercent;
+    /**
      * @var boolean Is Active
      */
     public $isActive;
+    /**
+     * @var string Country the rule applies to: an ISO 3166-1 alpha-2 code, or * for the default rule of countries without  their own rule (the default rule never applies to US, CA or IN). Defaults to US when not sent. CA is not allowed.
+     */
+    public $country;
+    /**
+     * @var string Currency of the amount thresholds (ISO 4217). Optional; a rule without a currency is treated as USD.  For every rule, US included, amount thresholds are converted to the document currency at the document date;  percentage thresholds are never converted.
+     */
+    public $currencyCode;
 }
 /**
  * Represents one configuration setting for this account
@@ -4186,6 +4290,25 @@ class CountryCoefficientsResponseModel
     public $message;
 }
 /**
+ * The system-default exchange-rate provider assigned to a country.
+ * Swagger Name: AvaTaxClient
+ */
+class CountryExchangeRateProviderModel
+{
+    /**
+     * @var string The provider code, for example BOC or SNB.
+     */
+    public $providerCode;
+    /**
+     * @var string The provider display name.
+     */
+    public $providerName;
+    /**
+     * @var string The assigned rate refresh frequency.
+     */
+    public $frequency;
+}
+/**
  * Defines a country as known to Avalara's certificate management system.
  * Swagger Name: AvaTaxClient
  */
@@ -5626,6 +5749,58 @@ class CustomRuleGeneratedTaxRuleModel
     public $uomId;
 }
 /**
+ * A Rule Group groups custom rules and determines the order in which they execute.
+ * New groups are added after the company's existing groups; use the group order endpoint to move them.
+ * Swagger Name: AvaTaxClient
+ */
+class CustomRuleGroupInputModel
+{
+    /**
+     * @var string The name of the group. Must be unique within a company.
+     */
+    public $name;
+}
+/**
+ * Model for changing the execution order of custom rule groups
+ * Swagger Name: AvaTaxClient
+ */
+class CustomRuleGroupOrderInputModel
+{
+    /**
+     * @var int[] The IDs of all of the company's groups in the desired order, including the default group (ID 0), with no duplicates.
+     */
+    public $ruleGroupOrder;
+}
+/**
+ * A Rule Group groups custom rules and determines the order in which they execute.
+ * Groups execute in ascending position order; every company also has a virtual default group
+ * (ID 0) which contains all rules that are not assigned to a group.
+ * Swagger Name: AvaTaxClient
+ */
+class CustomRuleGroupOutputModel
+{
+    /**
+     * @var int Unique integer ID for this group. The default group has ID 0.
+     */
+    public $id;
+    /**
+     * @var int The ID of the company this group belongs to.
+     */
+    public $companyId;
+    /**
+     * @var string The name of the group. Unique within a company.
+     */
+    public $name;
+    /**
+     * @var int The 1-based position of this group in the company's group execution order.  Use the group order endpoint to change it.
+     */
+    public $position;
+    /**
+     * @var boolean Whether this is the default group. The default group cannot be edited or deleted.
+     */
+    public $isDefault;
+}
+/**
  * A Custom Rule customizes AvaTax's default tax calculation to match a company's specific requirements.
  * It is composed of modular conditions and actions that can adjust an item's taxability, tax base, and tax rate,
  * modify transaction fields and addresses, allocate or split line items, update location codes, and more.
@@ -5669,6 +5844,10 @@ class CustomRuleInputModel
      * @var boolean Whether this is a draft rule. Draft rules are not executed  on transactions by default. To execute a draft rule,  it must be enabled and the `TestTransaction` endpoint  must be used with appropriate settings.
      */
     public $isDraft;
+    /**
+     * @var int The ID of the rule group this rule runs in. Rule groups order how rules execute.  On create, `null` or `0` places the rule in the default group. On update, `null` keeps the rule's current group  and `0` moves it to the default group. Custom taxes always run in the default group.  Any other value must be an existing group of the company, otherwise the request is rejected.
+     */
+    public $ruleGroupId;
 }
 /**
  * A Custom Rule customizes AvaTax's default tax calculation to match a company's specific requirements.
@@ -5718,6 +5897,10 @@ class CustomRuleOutputModel
      * @var boolean Whether this is a draft rule. Draft rules are not executed  on transactions by default. To execute a draft rule,  it must be enabled and the `TestTransaction` endpoint  must be used with appropriate settings.
      */
     public $isDraft;
+    /**
+     * @var int The ID of the rule group this rule runs in. Rule groups order how rules execute.  If `null` or `0`, the rule runs in the default group.  If the group is later deleted, the rule runs in the default group.
+     */
+    public $ruleGroupId;
     /**
      * @var int Version number of the rule
      */
@@ -5820,9 +6003,13 @@ class CustomRuleSummaryModel
      */
     public $companyLocationCode;
     /**
-     * @var int The index order of the rule's execution relative to other rules. Advanced Rules are  numbered first (in their AvaTax-defined execution order), followed by Custom Rules  (ordered by priority, then effective date, then name). Not applicable to Tax Rules.
+     * @var int The index order of the rule's execution relative to other rules. Advanced Rules are  numbered first (in their AvaTax-defined execution order), followed by Custom Rules  (ordered by rule group, then effective date, then name). Not applicable to Tax Rules.
      */
     public $order;
+    /**
+     * @var int The ID of the rule group a Custom Rule runs in, or 0 for the default group. A rule whose group  was deleted runs in the default group and reports 0. Null for other rule types and for Custom Taxes.
+     */
+    public $ruleGroupId;
     /**
      * @var string The execution position of the rule relative to tax calculation ("Before", "After", or "Both").  Only applicable to Advanced Rules; null for Custom Rules and Tax Rules.
      */
@@ -5907,6 +6094,44 @@ class CustomRuleValidationMessageModel
     public $refersTo;
 }
 /**
+ * Represents the scheduling options of a single node in a custom rule, used to guide selection of the node's `run` policy.
+ *  
+ * Each list contains execution step names, the same names used by `executionPlan[].step`, listed in order of execution.
+ * `validSteps` is always a subset of `possibleSteps`, which is always a subset of `executableSteps`.
+ *  
+ * Step names are not `run` policy names. Each `run` policy corresponds to the following steps:
+ * - `OnRequest`: `OnRequest`
+ * - `AfterAddressValidation`: `AfterAddressValidation`
+ * - `AfterProfile`: `AfterSourcing`
+ * - `AfterCalc`: `AfterDetails`, `OnResponse`
+ * - `AfterSave`: `OnResponse`
+ *  
+ * A `run` policy can be selected for the node without a scheduling error when any of its steps is listed in `validSteps`.
+ *  
+ * If the rule cannot be scheduled (for example, due to conflicting `run` policies), these lists are still returned
+ * on a best-effort basis alongside the validation error.
+ * Swagger Name: AvaTaxClient
+ */
+class CustomRuleValidationNodeModel
+{
+    /**
+     * @var string The identifier of the condition or action node these options describe.
+     */
+    public $node;
+    /**
+     * @var string[] The steps this node's own contents allow it to execute in, ignoring its position in the rule and its own `run` policy.
+     */
+    public $executableSteps;
+    /**
+     * @var string[] The steps this node may be scheduled in within the rule if no node in the rule had a `run` policy.  Steps listed here but not in `validSteps` require changing the `run` policy of another node first.
+     */
+    public $possibleSteps;
+    /**
+     * @var string[] The steps this node may be scheduled in within the rule, respecting the `run` policies of other nodes but ignoring its own.  Setting the node's `run` policy to one allowing any of these steps will not produce a scheduling error.
+     */
+    public $validSteps;
+}
+/**
  * Represents a single step in the execution plan of a custom rule.
  * Swagger Name: AvaTaxClient
  */
@@ -5927,7 +6152,7 @@ class CustomRuleValidationPlanStepModel
 }
 /**
  * Represents the complete validation result for a custom rule, including a summary,
- * individual messages, an execution plan, and affected tax rules.
+ * individual messages, an execution plan, node scheduling options, and affected tax rules.
  * Swagger Name: AvaTaxClient
  */
 class CustomRuleValidationResultModel
@@ -5944,6 +6169,10 @@ class CustomRuleValidationResultModel
      * @var CustomRuleValidationPlanStepModel[] A list of steps outlining the execution plan for the custom rule.  This can help in understanding how the rule will be processed.
      */
     public $executionPlan;
+    /**
+     * @var CustomRuleValidationNodeModel[] The scheduling options of each condition or action node in the rule, which describe  the steps a node may be scheduled in to guide selection of its `run` policy.
+     */
+    public $nodes;
     /**
      * @var CustomRuleGeneratedTaxRuleModel[] A list of tax rules that would be generated or affected by this custom rule if it were saved.
      */
@@ -6088,7 +6317,11 @@ class CustomSecurityRoleCreateRequestModel
      */
     public $description;
     /**
-     * @var CustomSecurityRolePermissionModel[] List of permissions for this custom security role
+     * @var string[] IDs of the permission category options this custom security role uses. The role's permissions are the  permissions of these options, as they are now and as they change.
+     */
+    public $permissionCategoryOptionIds;
+    /**
+     * @var CustomSecurityRolePermissionModel[] No longer supported: send Avalara.AvaTax.AccountServices.Models.v2.CustomSecurityRoleCreateRequestModel.PermissionCategoryOptionIds instead. A request that has this  field is rejected. It is only here so the request can be told what to send instead of the field being  ignored without a word.
      */
     public $permissions;
 }
@@ -6116,7 +6349,11 @@ class CustomSecurityRoleDetailedResponseDto
      */
     public $accountId;
     /**
-     * @var CustomSecurityRolePermissionDto[] List of permissions (permissionId, name, description)
+     * @var string[] IDs of the permission category options this custom security role uses
+     */
+    public $permissionCategoryOptionIds;
+    /**
+     * @var CustomSecurityRolePermissionDto[] Permissions of this custom security role, read-only: the permissions of its options as they are now  (permissionId, name, description)
      */
     public $permissions;
     /**
@@ -6178,7 +6415,11 @@ class CustomSecurityRoleResponseDto
      */
     public $description;
     /**
-     * @var CustomSecurityRolePermissionDto[] List of permissions associated with this custom security role  NOTE: This property does NOT exist in the database entity (EntityCustomSecurityRole)  It is populated by joining with the PermissionCustomRoleMatrix table
+     * @var string[] IDs of the permission category options this custom security role uses
+     */
+    public $permissionCategoryOptionIds;
+    /**
+     * @var CustomSecurityRolePermissionDto[] Permissions of this custom security role, read-only: the permissions of its options as they are now  NOTE: This property does NOT exist in the database entity (EntityCustomSecurityRole)  It is worked out from the role's options in the PermissionCategoryOptionMatrix table
      */
     public $permissions;
 }
@@ -6197,7 +6438,11 @@ class CustomSecurityRoleUpdateRequestModel
      */
     public $description;
     /**
-     * @var CustomSecurityRolePermissionModel[] List of permissions for this custom security role
+     * @var string[] IDs of the permission category options this custom security role uses. The role's permissions are the  permissions of these options, as they are now and as they change. Omit to keep the current options; an empty list removes them all.
+     */
+    public $permissionCategoryOptionIds;
+    /**
+     * @var CustomSecurityRolePermissionModel[] No longer supported: send Avalara.AvaTax.AccountServices.Models.v2.CustomSecurityRoleUpdateRequestModel.PermissionCategoryOptionIds instead. A request that has this  field is rejected. It is only here so the request can be told what to send instead of the field being  ignored without a word.
      */
     public $permissions;
 }
@@ -7437,21 +7682,6 @@ class CycleSafeOptionResultModel
     public $frequenciesAvailable;
 }
 /**
- * Represents a single data quality issue detected for an item during tax code recommendation.
- * Swagger Name: AvaTaxClient
- */
-class DataQualityIssueModel
-{
-    /**
-     * @var string The data quality issue code. For example: "DQ_MISSING_PRODUCT_ATTRIBUTES".
-     */
-    public $code;
-    /**
-     * @var string A human-readable description of the data quality issue.  May be null when no description is configured for the code.
-     */
-    public $description;
-}
-/**
  * Data source object
  * Swagger Name: AvaTaxClient
  */
@@ -7813,6 +8043,21 @@ class DomainNameViewModel
      * @var string Domain Name for which Domain control verification is created
      */
     public $domainName;
+}
+/**
+ * Represents a single data quality issue detected for an item during tax code recommendation.
+ * Swagger Name: AvaTaxClient
+ */
+class DqIssueOutputModel
+{
+    /**
+     * @var string The data quality issue code. For example: "DQ_MISSING_PRODUCT_ATTRIBUTES".
+     */
+    public $code;
+    /**
+     * @var string A human-readable description of the data quality issue.  May be null when no description is configured for the code.
+     */
+    public $description;
 }
 /**
  * The resource model returned by the ECommerceTokenController's endpoints.
@@ -11555,6 +11800,14 @@ class IsoCountryModel
      */
     public $name;
     /**
+     * @var string The country's current ISO 4217 reporting currency code.
+     */
+    public $currencyCode;
+    /**
+     * @var CountryExchangeRateProviderModel 
+     */
+    public $exchangeRateProvider;
+    /**
      * @var boolean True if this country is a member of the European Union
      */
     public $isEuropeanUnion;
@@ -11668,6 +11921,113 @@ class ItemAdditionalHSCodeDutyInputModel
      * @var string The import date to pin the duty snapshot (date-only, yyyy-MM-dd). Optional; the UI "Import date" maps to both startDate and endDate. If omitted, current date is sent downstream.
      */
     public $endDate;
+}
+/**
+ * A failed row of a `BulkUpdateItems` call.
+ * Swagger Name: AvaTaxClient
+ */
+class ItemBulkUpdateErrorModel
+{
+    /**
+     * @var int 0-based position of the item in the `items` array.
+     */
+    public $rowIndex;
+    /**
+     * @var int The request value, or the resolved id when the item was found by `itemCode`. Omitted when not known.
+     */
+    public $itemId;
+    /**
+     * @var string The request value, or the resolved code when the item was found by `itemId`. Omitted when not known.
+     */
+    public $itemCode;
+    /**
+     * @var string[] Error messages for the row.
+     */
+    public $errors;
+    /**
+     * @var string Code of the first error for the row. Known values include `EntityNotFoundError`, `ValueRequiredError`,  `InvalidTaxCodeRecommendationStatusUpdate` and `InvalidTaxCodeIdInRecommendationStatusUpdate`.  New values may be added at any time, so clients must handle values they do not recognize.
+     */
+    public $errorCode;
+    /**
+     * @var string Human-readable detail: the first error message for the row.
+     */
+    public $detail;
+}
+/**
+ * Represents a bulk update input model.
+ * Swagger Name: AvaTaxClient
+ */
+class ItemBulkUpdateInputModel
+{
+    /**
+     * @var ItemBulkUpdateItemModel[] Items to update. At most 1,000 items.
+     */
+    public $items;
+}
+/**
+ * A partial item. `itemId` or `itemCode` identifies the item, and at least one of the other fields
+ * must be supplied with a value; an item with identity only (status only) is a failed row. Omitted, null or
+ * empty fields are left unchanged, so a field cannot be cleared. Any other field in the object (for example
+ * `classifications`, `parameters`, `customParameters`, `properties` or an unknown field) is ignored.
+ * Swagger Name: AvaTaxClient
+ */
+class ItemBulkUpdateItemModel
+{
+    /**
+     * @var int The ID of the existing item to update. Either `itemId` or `itemCode` is required; 0 or omitted  means not provided. When both are sent the lookup is by `itemId` and `itemCode` must match the stored code.
+     */
+    public $itemId;
+    /**
+     * @var string The code of the existing item to update, used when `itemId` is not sent. When both are sent it must  match the stored code; this endpoint never renames an item.
+     */
+    public $itemCode;
+    /**
+     * @var string Description of the item. Omitted, null or empty leaves the stored value unchanged.
+     */
+    public $description;
+    /**
+     * @var string Tax code to set. Must be valid for the company. Also keeps the Avalara-system classification of the item  in step, as UpdateItem does. With a recommendation status flag set, the item needs `taxCode` or  `taxCodeId`; a tax code already stored on the item is not enough.
+     */
+    public $taxCode;
+    /**
+     * @var int ID of the tax code to set, as an alternative to `taxCode`. Must be valid for the company; 0 or omitted  means not provided. When both are sent they must name the same tax code. Counts as the tax code a  recommendation status flag needs.
+     */
+    public $taxCodeId;
+    /**
+     * @var string Item type.
+     */
+    public $itemType;
+    /**
+     * @var string Item group.
+     */
+    public $itemGroup;
+    /**
+     * @var string Category of the item (e.g., "Home > Kitchen > Mugs").
+     */
+    public $category;
+    /**
+     * @var string Source of the item.
+     */
+    public $source;
+    /**
+     * @var string Identifier of the item in the source system.
+     */
+    public $sourceEntityId;
+}
+/**
+ * Represents a bulk update response model.
+ * Swagger Name: AvaTaxClient
+ */
+class ItemBulkUpdateOutputModel
+{
+    /**
+     * @var int Number of items in the request. Successes are `total` minus the number of `failed` rows; updated  items and items with nothing to change are both successes and are not listed.
+     */
+    public $total;
+    /**
+     * @var ItemBulkUpdateErrorModel[] Only the items that failed, in request order. Empty when all succeeded. At most one row per item in the request.
+     */
+    public $failed;
 }
 /**
  * Represents a bulk upload input model.
@@ -13122,7 +13482,7 @@ class ItemTaxcodeRecommendationBaseBatchOutputModel
      */
     public $dqLabel;
     /**
-     * @var DataQualityIssueModel[] Data quality issues. Returned only to certain clients, with the same values as the item-level dqIssues.
+     * @var DqIssueOutputModel[] Data quality issues. Returned only to certain clients, with the same values as the item-level dqIssues.
      */
     public $dqIssues;
     /**
@@ -13219,7 +13579,7 @@ class ItemTaxcodeRecommendationBatchesOutputModel
      */
     public $dqLabel;
     /**
-     * @var DataQualityIssueModel[] The data quality issues for the input supplied for this item.  Returned for every client and thinking mode whenever data-quality information is available for the item.
+     * @var DqIssueOutputModel[] The data quality issues for the input supplied for this item.  Returned for every client and thinking mode whenever data-quality information is available for the item.
      */
     public $dqIssues;
     /**
@@ -16479,6 +16839,10 @@ class PatchOperation
 class PermissionCategoryOptionCreateRequest
 {
     /**
+     * @var string The fixed key of the new option: a lower case resource, an underscore and an action, such as "transaction_read"
+     */
+    public $permissionCategoryOptionId;
+    /**
      * @var string Name of the module this option belongs to
      */
     public $categoryName;
@@ -16489,7 +16853,11 @@ class PermissionCategoryOptionCreateRequest
     /**
      * @var object Arbitrary structured metadata for this option. Defaults to {} if omitted.
      */
-    public $metaData;
+    public $metadata;
+    /**
+     * @var string The display text that describes what this option grants
+     */
+    public $description;
     /**
      * @var PermissionCategoryOptionPermissionDto[] List of permissions to associate with this option
      */
@@ -16522,7 +16890,7 @@ class PermissionCategoryOptionPermissionDto
 class PermissionCategoryOptionResponseDto
 {
     /**
-     * @var string The unique identifier for the permission category option (as string for OpenAPI spec)
+     * @var string The fixed key of the permission category option, such as "transaction_read"
      */
     public $permissionCategoryOptionId;
     /**
@@ -16536,7 +16904,11 @@ class PermissionCategoryOptionResponseDto
     /**
      * @var object Arbitrary structured metadata for this option.
      */
-    public $metaData;
+    public $metadata;
+    /**
+     * @var string The display text that describes what this option grants.
+     */
+    public $description;
     /**
      * @var PermissionCategoryOptionPermissionDto[] List of permissions associated with this category option  NOTE: This property does NOT exist in the database entity (EntityPermissionCategoryOption)  It is populated by joining with the Permission table via dbo.PermissionCategoryOptionMatrix
      */
@@ -16559,7 +16931,11 @@ class PermissionCategoryOptionUpdateRequest
     /**
      * @var object Arbitrary structured metadata for this option
      */
-    public $metaData;
+    public $metadata;
+    /**
+     * @var string The display text that describes what this option grants. Omitted leaves it unchanged.
+     */
+    public $description;
     /**
      * @var PermissionCategoryOptionPermissionDto[] List of permissions to associate with this option. Omitted or null leaves the option's permissions unchanged;  an empty list removes all of them; a list replaces them with exactly that list.
      */
@@ -18308,7 +18684,7 @@ class TaxCodeRecommendationOutputModel
      */
     public $dqLabel;
     /**
-     * @var DataQualityIssueModel[] The list of data quality issues detected for the item.
+     * @var DqIssueOutputModel[] The list of data quality issues detected for the item.
      */
     public $dqIssues;
     /**
@@ -19081,7 +19457,7 @@ class TaxcodeBatchOutputModel
     public $batchId;
 }
 /**
- * Request body for the `POST /api/v2/transactions/test` endpoint.
+ * Request body for the `POST /api/v2/transactions/testrules` endpoint.
  *  
  * Wraps a standard `CreateTransactionModel` with test settings used to, for example,
  * control which rules are evaluated, and an opt-in flag that allows the caller to submit an
@@ -19301,6 +19677,10 @@ class TransactionLineDetailModel
      */
     public $exemptReasonId;
     /**
+     * @var string The exemption reason that was used to exempt this tax detail.
+     */
+    public $exemptionReasonUsed;
+    /**
      * @var int The rule according to which portion of this detail was considered exempt.
      */
     public $exemptRuleId;
@@ -19497,9 +19877,13 @@ class TransactionLineDetailModel
      */
     public $vatCode;
     /**
-     * @var float The gross sales (line) amount for this detail in the reporting currency.
+     * @var float The associated line's gross sales amount in the reporting currency.
      */
     public $reportingLineAmount;
+    /**
+     * @var float The associated line's discount amount in the reporting currency.
+     */
+    public $reportingLineDiscount;
     /**
      * @var float The recoverable VAT amount for this detail in the reporting currency.
      */
@@ -19524,6 +19908,10 @@ class TransactionLineDetailModel
      * @var string The provider of the exchange rate used for this detail (an ERS provider code, or  "Custom" when the customer supplied the rate).
      */
     public $exchangeRateProvider;
+    /**
+     * @var boolean True when a Sales Tax Holiday rule exempted this detail or set its rate. Omitted otherwise; never false.
+     */
+    public $isTaxHolidayApplied;
     /**
      * @var TransactionLineDetailUserDefinedFieldModel[] Custom user-defined fields assigned to this tax detail.
      */
