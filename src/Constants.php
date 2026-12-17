@@ -2,7 +2,7 @@
 namespace Avalara;
 use GuzzleHttp\Client;
 
-define('AVATAX_SDK_VERSION', '26.11.1');
+define('AVATAX_SDK_VERSION', '26.12.1');
 
 /*****************************************************************************
  *                                                                           *
@@ -257,6 +257,17 @@ class CertificatePreviewType
 
 /**
  * Swagger Name: AvaTaxClient
+ * 
+ */
+class ThinkingMode
+{    const C_LOW = 0;
+    const C_MEDIUM = 1;
+    const C_HIGH = 2;
+
+}
+
+/**
+ * Swagger Name: AvaTaxClient
  * Type of file request
  */
 class PointOfSaleFileType
@@ -393,6 +404,34 @@ class ApConfigToleranceType
      * Batch
      */
     const C_BATCH = 1;
+
+}
+
+/**
+ * Swagger Name: AvaTaxClient
+ * AP tax variance threshold evaluation type.
+ */
+class TaxVarianceThresholdType
+{
+    /**
+     * Evaluate tax variance using amount thresholds only.
+     */
+    const C_AMOUNT = 0;
+
+    /**
+     * Evaluate tax variance using percentage thresholds only.
+     */
+    const C_PERCENTAGE = 1;
+
+    /**
+     * Evaluate tax variance using both the amount and the percentage thresholds.
+     */
+    const C_AMOUNTANDPERCENTAGE = 2;
+
+    /**
+     * Evaluate tax variance using either the amount or the percentage threshold.
+     */
+    const C_AMOUNTORPERCENTAGE = 3;
 
 }
 
@@ -861,6 +900,7 @@ class ErrorCodeId
     const C_LINENOOUTOFRANGE = 707;
     const C_REFUNDPERCENTAGEOUTOFRANGE = 708;
     const C_REFUNDPERCENTAGEMISSING = 709;
+    const C_REFUNDEXCEEDSORIGINALAMOUNT = 710;
 
     /**
      * Free API error codes
@@ -1187,6 +1227,16 @@ class ErrorCodeId
     const C_DUPLICATEFILINGREQUEST = 2819;
 
     /**
+     * A Base Override tax rule on a multi-tax type is only supported where the unit of basis is PerCurrencyUnit
+     */
+    const C_BASEOVERRIDEREQUIRESPERCURRENCYUNIT = 2820;
+
+    /**
+     * The isAllJuris field must be false for a Base Override tax rule on a multi-tax type
+     */
+    const C_BASEOVERRIDEALLJURISNOTSUPPORTED = 2821;
+
+    /**
      * Occurs when a Header value is incorrect or invalid in some way
      */
     const C_INVALIDHTTPHEADER = 3000;
@@ -1305,14 +1355,29 @@ class ErrorCodeId
     const C_OPERATIONNOTALLOWED = 4039;
 
     /**
-     * Permission not granted by the user's security role or custom roles
-     */
-    const C_CUSTOMROLEPERMISSIONREQUIRED = 4040;
-
-    /**
      * Permission cannot be granted to a custom security role because the caller does not hold it
      */
     const C_CANNOTGRANTCUSTOMROLEPERMISSION = 4041;
+
+    /**
+     * Permission category option cannot be deleted because custom security roles use it
+     */
+    const C_PERMISSIONCATEGORYOPTIONINUSE = 4042;
+
+    /**
+     * Permission category option must grant at least one permission
+     */
+    const C_PERMISSIONCATEGORYOPTIONREQUIRESPERMISSION = 4043;
+
+    /**
+     * Custom security role cannot be deleted because users are assigned to it
+     */
+    const C_CUSTOMROLEINUSE = 4044;
+
+    /**
+     * A custom security role with this name already exists in the account
+     */
+    const C_DUPLICATECUSTOMROLENAME = 4045;
 
     /**
      * Error string from the service unknown

@@ -477,13 +477,32 @@ class AvaTaxClient extends AvaTaxClientBase
     }
 
     /**
+     * Delete an AP config setting rule
+     *
+     * Deletes one AP config setting rule (one country and one tolerance type) with the specified ruleId that belongs to the company.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param int $companyid The ID of the company that owns this AP config setting rule
+     * @param int $ruleid The rule id of the AP config setting, as returned by GET or POST
+     * @return \stdClass
+     */
+    public function deleteAPConfigSetting($companyid, $ruleid)    {
+        $path = "/api/v2/companies/{$companyid}/apconfigsetting/{$ruleid}";
+        $guzzleParams = [
+            'query' => [],
+            'body' => null
+        ];
+        return $this->restCall($path, 'DELETE', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
      * Retrieve rule for this company
      *
      * 
      * Swagger Name: AvaTaxClient
      * 
      * @param int $companyid The ID of the company that defined this rule
-     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, payAsBilledNoAccrual, payAsBilledAccrueUndercharge, shortPayItemsAccrueUndercharge, markForReviewUndercharge, rejectUndercharge, payAsBilledOvercharge, shortPayAvalaraCalculated, shortPayItemsAccrueOvercharge, markForReviewOvercharge, rejectOvercharge, isActive
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, taxVarianceThresholdType, payAsBilledNoAccrual, payAsBilledNoAccrualPercent, payAsBilledAccrueUndercharge, payAsBilledAccrueUnderchargePercent, shortPayItemsAccrueUndercharge, shortPayItemsAccrueUnderchargePercent, markForReviewUndercharge, markForReviewUnderchargePercent, rejectUndercharge, rejectUnderchargePercent, payAsBilledOvercharge, payAsBilledOverchargePercent, shortPayAvalaraCalculated, shortPayAvalaraCalculatedPercent, shortPayItemsAccrueOvercharge, shortPayItemsAccrueOverchargePercent, markForReviewOvercharge, markForReviewOverchargePercent, rejectOvercharge, rejectOverchargePercent, isActive, country, currencyCode
      * @param string $include A comma separated list of additional data to retrieve.
      * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
      * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
@@ -505,7 +524,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * Swagger Name: AvaTaxClient
      * 
-     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, payAsBilledNoAccrual, payAsBilledAccrueUndercharge, shortPayItemsAccrueUndercharge, markForReviewUndercharge, rejectUndercharge, payAsBilledOvercharge, shortPayAvalaraCalculated, shortPayItemsAccrueOvercharge, markForReviewOvercharge, rejectOvercharge, isActive
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* meta, amount, amountToMarkForReview, ignoreThresholdWhenVCTZero, varianceForIgnore, varianceForAccrue, variancePercent, apConfigToleranceType, taxVarianceThresholdType, payAsBilledNoAccrual, payAsBilledNoAccrualPercent, payAsBilledAccrueUndercharge, payAsBilledAccrueUnderchargePercent, shortPayItemsAccrueUndercharge, shortPayItemsAccrueUnderchargePercent, markForReviewUndercharge, markForReviewUnderchargePercent, rejectUndercharge, rejectUnderchargePercent, payAsBilledOvercharge, payAsBilledOverchargePercent, shortPayAvalaraCalculated, shortPayAvalaraCalculatedPercent, shortPayItemsAccrueOvercharge, shortPayItemsAccrueOverchargePercent, markForReviewOvercharge, markForReviewOverchargePercent, rejectOvercharge, rejectOverchargePercent, isActive, country, currencyCode
      * @param string $include A comma separated list of additional data to retrieve.
      * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
      * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
@@ -4382,7 +4401,7 @@ class AvaTaxClient extends AvaTaxClientBase
      *  - Each criteria set has `matchTaxId` (unique identifier), `country`, `region`, `jurisdictionTypeId`, `jurisCode`, `taxTypeCode`, `taxSubType`, and `rateTypeCode`.
      * - Tax subtypes and rate types may be wildcard (`*` or `ALL`) for most rule types.
      * - Always use full names for `jurisdictionTypeId` (`Country`, `State`, `City`, `County`, `Special`) instead of their abbreviations.
-     *  - A wildcard jurisdiction code (`*` or `ALL`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
+     *  - A wildcard jurisdiction code (`*`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
      * - `TaxRule*` action nodes define how the tax is to be adjusted.
      *  - `TaxRuleProductTaxability`: sets an item's taxability and assigns its rate type, so it requires a specific (non-wildcard) `rateTypeCode`.
      *  - `TaxRuleRateOverride`: overrides Avalara's tax rate.
@@ -4419,7 +4438,8 @@ class AvaTaxClient extends AvaTaxClientBase
      * Rule nodes are assigned execution steps based on their contents and surrounding nodes. For instance, nodes that follow tax
      * rule actions (`TaxRule*`) or require a calculated field (such as taxable amount) are executed after tax calculation instead
      * of before calculation. Not every node type may execute in every step. Place them accordingly to their `validSteps`.
-     * A rule will be rejected if an ordering cannot be resolved. Rules execute in the following stages:
+     * A rule will be rejected if an ordering cannot be resolved. The `nodes` list returned by `ValidateCustomRule` shows
+     * the steps each node may be scheduled in. Rules execute in the following stages:
      * - `OnRequest`: On the API request values, before document validation.
      * - `AfterAddressValidation`: After addresses have been geo-coded / validated once.
      * - `AfterSourcing`: After jurisdictions and tax types have been evaluated, but before tax calculation.
@@ -4819,7 +4839,7 @@ class AvaTaxClient extends AvaTaxClientBase
      *  - Each criteria set has `matchTaxId` (unique identifier), `country`, `region`, `jurisdictionTypeId`, `jurisCode`, `taxTypeCode`, `taxSubType`, and `rateTypeCode`.
      * - Tax subtypes and rate types may be wildcard (`*` or `ALL`) for most rule types.
      * - Always use full names for `jurisdictionTypeId` (`Country`, `State`, `City`, `County`, `Special`) instead of their abbreviations.
-     *  - A wildcard jurisdiction code (`*` or `ALL`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
+     *  - A wildcard jurisdiction code (`*`) applies the treatment to all jurisdictions of the given `jurisdictionTypeId`.
      * - `TaxRule*` action nodes define how the tax is to be adjusted.
      *  - `TaxRuleProductTaxability`: sets an item's taxability and assigns its rate type, so it requires a specific (non-wildcard) `rateTypeCode`.
      *  - `TaxRuleRateOverride`: overrides Avalara's tax rate.
@@ -4856,7 +4876,8 @@ class AvaTaxClient extends AvaTaxClientBase
      * Rule nodes are assigned execution steps based on their contents and surrounding nodes. For instance, nodes that follow tax
      * rule actions (`TaxRule*`) or require a calculated field (such as taxable amount) are executed after tax calculation instead
      * of before calculation. Not every node type may execute in every step. Place them accordingly to their `validSteps`.
-     * A rule will be rejected if an ordering cannot be resolved. Rules execute in the following stages:
+     * A rule will be rejected if an ordering cannot be resolved. The `nodes` list returned by `ValidateCustomRule` shows
+     * the steps each node may be scheduled in. Rules execute in the following stages:
      * - `OnRequest`: On the API request values, before document validation.
      * - `AfterAddressValidation`: After addresses have been geo-coded / validated once.
      * - `AfterSourcing`: After jurisdictions and tax types have been evaluated, but before tax calculation.
@@ -4913,6 +4934,10 @@ class AvaTaxClient extends AvaTaxClientBase
      *  
      * Validation messages may reference a specific node in their `refersTo` field.
      * If this field is empty, the message is rule-wide.
+     *  
+     * The `nodes` list describes the scheduling options of each condition and action node, to help choose
+     * a node's `run` policy when the default is not suitable and diagnose scheduling constraints. Refer to
+     * the `CustomRuleValidationNodeModel` for more information.
      * Swagger Name: AvaTaxClient
      * 
      * @param int $companyId The ID of the company to validate the rule for.
@@ -5389,6 +5414,11 @@ class AvaTaxClient extends AvaTaxClientBase
      * List all ISO 3166 countries
      *
      * Returns a list of ISO 3166 country codes based on the scope filter.
+     * Each country includes its current ISO 4217 reporting currency code when an active
+     * reporting-currency mapping exists. The currency does not require `$include` and
+     * may be omitted when no mapping exists. Use `$include=exchangeRateProvider` to
+     * include its assigned system-default exchange rate provider and frequency.
+     *  
      * This API is intended to be useful when presenting a dropdown box in your website to allow customers to select a country for
      * a shipping address.
      *  
@@ -5397,17 +5427,18 @@ class AvaTaxClient extends AvaTaxClientBase
      * - All (default): Return all ISO 3166 countries
      * Swagger Name: AvaTaxClient
      * 
-     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* alpha3Code, isEuropeanUnion, localizedNames, addressesRequireRegion
+     * @param string $filter A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).<br />*Not filterable:* alpha3Code, currencyCode, exchangeRateProvider, isEuropeanUnion, localizedNames, addressesRequireRegion
      * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
      * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
      * @param string $orderBy A comma separated list of sort statements in the format `(fieldname) [ASC|DESC]`, for example `id ASC`.
      * @param string $scope Optional query parameter to filter by Custom or All countries (default: All) (See ContentScope::* for a list of allowable values)
+     * @param string $include Use `exchangeRateProvider` to include the assigned system-default provider and frequency.
      * @return \stdClass
      */
-    public function listCountries($filter=null, $top=null, $skip=null, $orderBy=null, $scope=null)    {
+    public function listCountries($filter=null, $top=null, $skip=null, $orderBy=null, $scope=null, $include=null)    {
         $path = "/api/v2/definitions/countries";
         $guzzleParams = [
-            'query' => ['$filter' => $filter, '$top' => $top, '$skip' => $skip, '$orderBy' => $orderBy, '$scope' => $scope],
+            'query' => ['$filter' => $filter, '$top' => $top, '$skip' => $skip, '$orderBy' => $orderBy, '$scope' => $scope, '$include' => $include],
             'body' => null
         ];
         return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
@@ -6443,26 +6474,6 @@ class AvaTaxClient extends AvaTaxClientBase
         $path = "/api/v2/definitions/parametersusage";
         $guzzleParams = [
             'query' => ['$filter' => $filter, '$top' => $top, '$skip' => $skip, '$orderBy' => $orderBy, '$include' => $include],
-            'body' => null
-        ];
-        return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
-    }
-
-    /**
-     * Retrieve the full list of Avalara-supported permissions
-     *
-     * Returns the full list of Avalara-supported permission types.
-     * This API is intended to be useful to identify the capabilities of a particular user logon.
-     * Swagger Name: AvaTaxClient
-     * 
-     * @param int $top If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records.
-     * @param int $skip If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets.
-     * @return \stdClass
-     */
-    public function listPermissions($top=null, $skip=null)    {
-        $path = "/api/v2/definitions/permissions";
-        $guzzleParams = [
-            'query' => ['$top' => $top, '$skip' => $skip],
             'body' => null
         ];
         return $this->restCall($path, 'GET', $guzzleParams, AVATAX_SDK_VERSION );
@@ -8396,6 +8407,45 @@ class AvaTaxClient extends AvaTaxClientBase
     }
 
     /**
+     * Bulk update items.
+     *
+     * Partially updates up to 1,000 existing items per call. The call is synchronous and supports partial success; each item is processed independently. It never creates items and never renames an item.
+     *  
+     * Each item is identified by `itemId` or `itemCode`; one of them is required, and callers may use either. Only these item fields can be updated: `description`, `taxCode` (or `taxCodeId`), `itemType`, `itemGroup`, `category`, `source` and `sourceEntityId`. At least one of them is required per item; an item with identity only (status only) is a failed row (`ValueRequiredError`). Omitted, null or empty fields are left unchanged, so a field cannot be cleared. Any other field in an item object (for example `classifications`, `parameters`, `customParameters`, `properties` or an unknown field) is ignored. Setting `taxCode` also keeps the Avalara-system classification of the item in step, as UpdateItem does. The tax code can be sent as `taxCode` or `taxCodeId`; when both are sent they must name the same tax code, or the item fails (`EntityNotFoundError`).
+     *  
+     * Items are looked up within `companyId` only. When both `itemId` and `itemCode` are sent the lookup is by `itemId` and `itemCode` must match the stored code. An item that resolves to the same item as an earlier entry in the request fails.
+     *  
+     * Recommendation status is never a body field. It is set only by the `isRecommendationSelected` and `isRecommendationRejected` query parameters, which apply to every item in the call; both true returns 400. Either flag needs a tax code in the item (`taxCode` or `taxCodeId`), as in UpdateItem; a tax code already stored on the item is not enough. Rejected needs the current status to be `RecommendationsAvailable`. A request for the status the item already has is a no-op success, with or without a tax code in the item: no status write and no failed row, and the other fields are still saved.
+     *  
+     * A failing item becomes a row in `failed[]`, the rest of the batch proceeds, and the call still returns 200. A failed row carries `itemId` and `itemCode` where known. Items that were updated or had nothing to change are successes and are not listed. Checks per item, in order: (1) `itemId` or `itemCode` present; (2) the item exists; (3) the item is not repeated earlier in the request; (4) at least one field to update besides `itemId` / `itemCode`; (5) field validation (lengths, tax code or tax code ID valid for the company, and the two matching when both are sent); (6) Rejected only: current status is `RecommendationsAvailable`; (7) with a flag set, the item carries `taxCode` or `taxCodeId`.
+     *  
+     * If the tax code changes and the status was `RecommendationsAvailable` with no flag set, the status becomes `RecommendationsUnverified`.
+     *  
+     * If the call returns 500 or times out, some items may already be saved. It is safe to send the same request again: unchanged values change nothing and a repeated status is a no-op.
+     *  
+     * No latency is guaranteed. Processing time grows with the number of items, so set the client timeout to match the batch size, and send smaller batches when in doubt.
+     * 
+     * ### Security Policies
+     * 
+     * * This API requires one of the following user roles: AccountAdmin, AccountOperator, AvaTaxOnlyAccountAdmin, AvaTaxOnlyCompanyAdmin, BatchServiceAdmin, CompanyAdmin, CSPTester, SSTAdmin, TechnicalSupportAdmin.
+     * Swagger Name: AvaTaxClient
+     * 
+     * @param int $companyId The ID of the company that owns these items.
+     * @param boolean $isRecommendationSelected If true, sets the recommendation status to `RecommendationsSelected` on every item. Needs `taxCode` or `taxCodeId` in the item; a tax code already stored on the item is not enough. A no-op for an item already in that status, which needs no tax code in the item. Cannot be combined with `isRecommendationRejected`.
+     * @param boolean $isRecommendationRejected If true, sets the recommendation status to `RecommendationsRejected` on every item. Needs `taxCode` or `taxCodeId` in the item and current status `RecommendationsAvailable`; an item already `RecommendationsRejected` is a no-op, which needs no tax code in the item. Cannot be combined with `isRecommendationSelected`.
+     * @param ItemBulkUpdateInputModel $model The items to update.
+     * @return \stdClass
+     */
+    public function bulkUpdateItems($companyId, $isRecommendationSelected=null, $isRecommendationRejected=null, $model=null)    {
+        $path = "/api/v2/companies/{$companyId}/items";
+        $guzzleParams = [
+            'query' => ['isRecommendationSelected' => null === $isRecommendationSelected ? null : json_encode($isRecommendationSelected), 'isRecommendationRejected' => null === $isRecommendationRejected ? null : json_encode($isRecommendationRejected)],
+            'body' => json_encode($model)
+        ];
+        return $this->restCall($path, 'PATCH', $guzzleParams, AVATAX_SDK_VERSION );
+    }
+
+    /**
      * Bulk upload items from a product catalog
      *
      * Create/Update one or more item objects attached to this company.
@@ -8423,17 +8473,17 @@ class AvaTaxClient extends AvaTaxClientBase
      * @param int $companyId The ID of the company that owns this items.
      * @param string $x_Avalara_Batch_Id Optional. The `X-Avalara-Batch-Id` header (for example: `batchv2-98421`). Ties chunks of one source file together; consumed by downstream services.
      * @param string $x_Avalara_Is_Last_Chunk Optional. The `X-Avalara-Is-Last-Chunk` header. Accepts the string values `true` or `false`. Marks the final chunk of a file; consumed by downstream services.
-     * @param string $x_Avalara_Tax_Mode Optional. The `X-Avalara-Tax-Mode` header (for example: `HIGH`). Governs downstream ICP tax code classification; consumed by downstream services.
+     * @param string $thinkingMode Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough. An unrecognized value returns 400 Bad Request. Defaults to `low`. (See ThinkingMode::* for a list of allowable values)
      * @param ItemBulkUploadInputModel $model The items you wish to upload.
      * @return \stdClass
      */
-    public function bulkUploadItems($companyId, $x_Avalara_Batch_Id=null, $x_Avalara_Is_Last_Chunk=null, $x_Avalara_Tax_Mode=null, $model=null)    {
+    public function bulkUploadItems($companyId, $x_Avalara_Batch_Id=null, $x_Avalara_Is_Last_Chunk=null, $thinkingMode=null, $model=null)    {
         $path = "/api/v2/companies/{$companyId}/items/upload";
         $guzzleParams = [
-            'query' => [],
+            'query' => ['thinkingMode' => $thinkingMode],
             'body' => json_encode($model)
         ];
-        $headerParams=['x-Avalara-Batch-Id' => $x_Avalara_Batch_Id, 'x-Avalara-Is-Last-Chunk' => $x_Avalara_Is_Last_Chunk, 'x-Avalara-Tax-Mode' => $x_Avalara_Tax_Mode];
+        $headerParams=['x-Avalara-Batch-Id' => $x_Avalara_Batch_Id, 'x-Avalara-Is-Last-Chunk' => $x_Avalara_Is_Last_Chunk];
         return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION, $headerParams );
     }
 
@@ -8582,18 +8632,17 @@ class AvaTaxClient extends AvaTaxClientBase
      * 
      * @param int $companyId The ID of the company that owns this item.
      * @param boolean $processRecommendationsSynchronously If true then Indix api will be called synchronously to get tax code recommendations.
-     * @param string $x_Avalara_Tax_Mode Optional. The `X-Avalara-Tax-Mode` header (for example: `HIGH`). Governs downstream ICP tax code classification; consumed by downstream services.
+     * @param string $thinkingMode Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough. An unrecognized value returns 400 Bad Request. Defaults to `low`. (See ThinkingMode::* for a list of allowable values)
      * @param ItemModel[] $model The item you wish to create.
      * @return \stdClass
      */
-    public function createItems($companyId, $processRecommendationsSynchronously=null, $x_Avalara_Tax_Mode=null, $model=null)    {
+    public function createItems($companyId, $processRecommendationsSynchronously=null, $thinkingMode=null, $model=null)    {
         $path = "/api/v2/companies/{$companyId}/items";
         $guzzleParams = [
-            'query' => ['processRecommendationsSynchronously' => null === $processRecommendationsSynchronously ? null : json_encode($processRecommendationsSynchronously)],
+            'query' => ['processRecommendationsSynchronously' => null === $processRecommendationsSynchronously ? null : json_encode($processRecommendationsSynchronously), 'thinkingMode' => $thinkingMode],
             'body' => json_encode($model)
         ];
-        $headerParams=['x-Avalara-Tax-Mode' => $x_Avalara_Tax_Mode];
-        return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION, $headerParams );
+        return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION );
     }
 
     /**
@@ -8629,9 +8678,6 @@ class AvaTaxClient extends AvaTaxClientBase
      * The batch is processed asynchronously; check its status with the GetBatchTaxCodeRecommendations endpoint.
      * Recommendations (and data quality) are returned from that endpoint, not from this response.
      *  
-     * The `thinkingMode` query parameter applies to the whole batch and is fixed at batch-creation time.
-     * A batch created with `thinkingMode=high` can contain only one item.
-     *  
      * The `X-Avalara-Client` header is required for this API; a missing header returns 400 Bad Request.
      *  
      * The maximum number of items that can be created in a single call is 2,000 (This limit is subject to change).
@@ -8644,14 +8690,13 @@ class AvaTaxClient extends AvaTaxClientBase
      * Swagger Name: AvaTaxClient
      * 
      * @param int $companyId The ID of the company to get tax code recommendations for.
-     * @param string $thinkingMode Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.
      * @param ItemTaxcodeRecommendationBatchesInputModel[] $model Array of items to process (maximum 2,000).
      * @return \stdClass
      */
-    public function createTaxcodeBatch($companyId, $thinkingMode=null, $model=null)    {
+    public function createTaxcodeBatch($companyId, $model)    {
         $path = "/api/v2/companies/{$companyId}/taxcode-recommendations/batches";
         $guzzleParams = [
-            'query' => ['thinkingMode' => $thinkingMode],
+            'query' => [],
             'body' => json_encode($model)
         ];
         return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION );
@@ -9374,8 +9419,6 @@ class AvaTaxClient extends AvaTaxClientBase
      * For callers that identify themselves via X-Avalara-Client: AVATAXUI, each item in the request must include itemId (the primary key of an existing item within this company); the recommendation is persisted against that item. For every other caller, itemId is optional and ignored — no data is stored and behavior is unchanged from before.
      *  
      * The maximum number of items that can be processed in a single call is 50 (This limit is subject to change).
-     *  
-     * The recommendation depth is controlled by the `thinkingMode` query parameter. Response time grows with the mode and the number of items; a request that does not complete in time returns 504 Gateway Timeout. The timeout is 20 seconds, or 36 seconds for callers that identify themselves as AVATAXUI. If a request with several items times out, retry with fewer items. If a request with `thinkingMode=high` times out, it is already limited to one item, so use CreateTaxcodeBatch instead. Data quality (`dqLabel` / `dqIssues`) is returned for any mode whenever downstream services report it for the item.
      * 
      * ### Security Policies
      * 
@@ -9383,14 +9426,13 @@ class AvaTaxClient extends AvaTaxClientBase
      * Swagger Name: AvaTaxClient
      * 
      * @param int $companyId The ID of the company to get tax code recommendations for.
-     * @param string $thinkingMode Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request.
      * @param ItemTaxcodeRecommendationBatchesInputModel[] $model Array of items for which to get tax code recommendations (maximum 50).
      * @return \stdClass
      */
-    public function getSyncTaxCodeRecommendations($companyId, $thinkingMode=null, $model=null)    {
+    public function getSyncTaxCodeRecommendations($companyId, $model)    {
         $path = "/api/v2/companies/{$companyId}/\$taxcode-recommendations";
         $guzzleParams = [
-            'query' => ['thinkingMode' => $thinkingMode],
+            'query' => [],
             'body' => json_encode($model)
         ];
         return $this->restCall($path, 'POST', $guzzleParams, AVATAX_SDK_VERSION );
@@ -12873,6 +12915,7 @@ class AvaTaxClient extends AvaTaxClientBase
      * The following `reportType` values are supported:
      * * `audit` - Exports audit records for configuration changes. Requires `reportSubType` to specify the table name.
      * * `audittransactionlogs` - Exports transaction audit logs.
+     * * `auditbatchtransactionlogs` - Exports batch creation audit logs, including the user who created each batch.
      *  
      * When `reportType` is `audit`, the `reportSubType` field supports the following valid table names:
      * `NEXUS`, `USER`, `COMPANY`, `ACCOUNT`, `COMPANYLOCATION`, `ACCOUNTSETTING`, `COMPANYLOCATIONSETTING`,
